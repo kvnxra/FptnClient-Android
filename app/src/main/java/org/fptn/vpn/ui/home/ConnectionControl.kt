@@ -28,6 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,14 +41,12 @@ import org.fptn.vpn.enums.ConnectionState
 import org.fptn.vpn.ui.theme.LocalAppearance
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 internal enum class Silhouette(
     val periodMillis: Int = 0,
 ) {
-    Square,
+    Off,
     Pending(3_000),
     Connected(24_000),
     Waiting,
@@ -54,33 +55,51 @@ internal enum class Silhouette(
 
 internal fun ConnectionState.silhouette(): Silhouette =
     when (this) {
-        ConnectionState.DISCONNECTED -> Silhouette.Square
+        ConnectionState.DISCONNECTED -> Silhouette.Off
         ConnectionState.CONNECTING, ConnectionState.RECONNECTING -> Silhouette.Pending
         ConnectionState.CONNECTED -> Silhouette.Connected
         ConnectionState.WAITING_FOR_NETWORK -> Silhouette.Waiting
         ConnectionState.BLOCKED -> Silhouette.Blocked
     }
 
-// Sample matching rays once. Each outline has the same winding and starting point,
-// including the superellipse, so intermediate points never cross during a morph.
-private const val POINTS = 96
-private val outlines =
-    Silhouette.entries.associateWith { shape ->
-        FloatArray(POINTS * 2) { i ->
-            val angle = (i / 2) * 2 * PI / POINTS
-            val x = cos(angle)
-            val y = sin(angle)
-            val radius =
-                when (shape) {
-                    Silhouette.Square -> 0.94 / sqrt(hypot(x * x, y * y))
-                    Silhouette.Pending -> 0.91 + 0.085 * cos(6 * angle)
-                    Silhouette.Connected -> 0.92 + 0.08 * cos(8 * angle)
-                    Silhouette.Waiting -> 1.0
-                    Silhouette.Blocked -> 0.88 + 0.12 * cos(8 * angle)
-                }
-            (radius * if (i % 2 == 0) x else y).toFloat()
-        }
+// The kit's 64 cubic segments, normalized to the touch target. Compute position
+// and tangent once per knot so every state shares the same winding and seam.
+private const val SEGMENTS = 64
+private const val STEP = 2 * PI / SEGMENTS
+
+private fun cookie(
+    lobes: Int,
+    amplitude: Double,
+): FloatArray {
+    val result = FloatArray(SEGMENTS * 6)
+    repeat(SEGMENTS) { i ->
+        val angle = i * STEP - PI / 2
+        val radius = (1 + amplitude * cos(lobes * angle)) / (1 + amplitude)
+        val slope = -lobes * amplitude * sin(lobes * angle) / (1 + amplitude)
+        val x = radius * cos(angle)
+        val y = radius * sin(angle)
+        val dx = (slope * cos(angle) - y) * STEP / 3
+        val dy = (slope * sin(angle) + x) * STEP / 3
+        val previous = (i + SEGMENTS - 1) % SEGMENTS * 6
+        result[previous + 2] = (x - dx).toFloat()
+        result[previous + 3] = (y - dy).toFloat()
+        result[previous + 4] = x.toFloat()
+        result[previous + 5] = y.toFloat()
+        result[i * 6] = (x + dx).toFloat()
+        result[i * 6 + 1] = (y + dy).toFloat()
     }
+    return result
+}
+
+private val circle = cookie(0, 0.0)
+private val outlines =
+    mapOf(
+        Silhouette.Off to circle,
+        Silhouette.Waiting to circle,
+        Silhouette.Pending to cookie(6, 0.075),
+        Silhouette.Connected to cookie(8, 0.078),
+        Silhouette.Blocked to cookie(8, 0.12),
+    )
 
 private class Outline(
     initial: Silhouette,
@@ -103,7 +122,7 @@ private class Outline(
             return
         }
         val start = points.copyOf()
-        Animatable(0f).animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 160f, visibilityThreshold = 0.001f)) {
+        Animatable(0f).animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 400f, visibilityThreshold = 0.001f)) {
             for (i in points.indices) points[i] = start[i] + (target[i] - start[i]) * value
             revision++
         }
@@ -115,11 +134,11 @@ private class Outline(
         drawnRevision = revision
         drawnRadius = radius
 
-        fun coord(i: Int) = radius * (1f + points[i % points.size])
+        fun coord(i: Int) = radius * (1f + points[i])
         path.rewind()
-        path.moveTo((coord(0) + coord(2)) / 2, (coord(1) + coord(3)) / 2)
-        for (i in 2..points.size step 2) {
-            path.quadraticTo(coord(i), coord(i + 1), (coord(i) + coord(i + 2)) / 2, (coord(i + 1) + coord(i + 3)) / 2)
+        path.moveTo(coord(points.size - 2), coord(points.size - 1))
+        for (i in points.indices step 6) {
+            path.cubicTo(coord(i), coord(i + 1), coord(i + 2), coord(i + 3), coord(i + 4), coord(i + 5))
         }
         path.close()
         return path
@@ -144,7 +163,8 @@ internal fun ConnectionControl(
         val duration = coroutineContext[MotionDurationScale]
         snapshotFlow { (duration?.scaleFactor ?: 1f) > 0f }.collect { systemMotion = it }
     }
-    val animate = resumed && LocalAppearance.current.value.expressiveMotion && systemMotion
+    var visible by remember { mutableStateOf(false) }
+    val animate = resumed && visible && LocalAppearance.current.value.expressiveMotion && systemMotion
     LaunchedEffect(shape, animate) { outline.moveTo(shape, animate) }
     LaunchedEffect(animate, pressed) {
         if (animate) scale.animateTo(if (pressed) 0.96f else 1f, tween(120)) else scale.snapTo(1f)
@@ -155,7 +175,7 @@ internal fun ConnectionControl(
         } else if (shape.periodMillis == 0) {
             if (angle.value != 0f) {
                 val nearest = kotlin.math.round(angle.value / 360f) * 360f
-                angle.animateTo(nearest, spring(dampingRatio = 0.8f, stiffness = 400f))
+                angle.animateTo(nearest, spring(dampingRatio = 0.85f, stiffness = 400f))
                 angle.snapTo(0f)
             }
         } else {
@@ -170,16 +190,17 @@ internal fun ConnectionControl(
     val colors = MaterialTheme.colorScheme
     val (fill, foreground) =
         when (shape) {
-            Silhouette.Square -> colors.primaryContainer to colors.onPrimaryContainer
-            Silhouette.Blocked -> colors.error to colors.onError
+            Silhouette.Off -> colors.surfaceContainerHigh to colors.onSurfaceVariant
+            Silhouette.Blocked -> colors.errorContainer to colors.onErrorContainer
             Silhouette.Waiting -> colors.secondaryContainer to colors.onSecondaryContainer
-            Silhouette.Pending -> colors.tertiaryContainer to colors.onTertiaryContainer
+            Silhouette.Pending -> colors.primaryContainer to colors.onPrimaryContainer
             Silhouette.Connected -> colors.primary to colors.onPrimary
         }
     val action = if (state.isActiveState) R.string.disconnect_vpn else R.string.connect_vpn
     Box(
         Modifier
-            .size(168.dp)
+            .size(if (LocalConfiguration.current.screenHeightDp < 700) 160.dp else 216.dp)
+            .onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .then(if (focused) Modifier.border(2.dp, colors.primary, RoundedCornerShape(40.dp)) else Modifier)
             .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -196,7 +217,7 @@ internal fun ConnectionControl(
         Icon(
             painterResource(R.drawable.fptn_ms_power_settings_new),
             stringResource(action),
-            Modifier.size(72.dp),
+            Modifier.size(56.dp),
             tint = foreground,
         )
     }

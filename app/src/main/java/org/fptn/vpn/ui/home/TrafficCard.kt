@@ -1,16 +1,24 @@
 package org.fptn.vpn.ui.home
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.common.SupportingText
 import org.fptn.vpn.ui.common.TonalCard
@@ -28,6 +36,7 @@ fun TrafficCard(
     TonalCard(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             TrafficMetric(
+                R.drawable.fptn_ms_download,
                 stringResource(R.string.traffic_download),
                 downloadSpeed,
                 downloadTraffic,
@@ -35,6 +44,7 @@ fun TrafficCard(
                 Modifier.weight(1f),
             )
             TrafficMetric(
+                R.drawable.fptn_ms_upload,
                 stringResource(R.string.traffic_upload),
                 uploadSpeed,
                 uploadTraffic,
@@ -48,6 +58,7 @@ fun TrafficCard(
 
 @Composable
 private fun TrafficMetric(
+    @DrawableRes icon: Int,
     label: String,
     rate: String,
     total: String,
@@ -55,8 +66,15 @@ private fun TrafficMetric(
     modifier: Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, color = color, style = MaterialTheme.typography.labelLarge)
-        Text(rate, style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(painterResource(icon), null, Modifier.size(20.dp), tint = color)
+            Text(label, color = color, style = MaterialTheme.typography.labelLarge)
+        }
+        BasicText(
+            rate,
+            style = MaterialTheme.typography.headlineMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+            autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 28.sp, stepSize = 2.sp),
+        )
         SupportingText(total)
     }
 }

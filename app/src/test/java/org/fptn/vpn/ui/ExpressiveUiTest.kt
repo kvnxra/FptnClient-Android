@@ -73,13 +73,14 @@ class ExpressiveUiTest {
         contrast(onSecondaryContainer, secondaryContainer)
         contrast(onTertiaryContainer, tertiaryContainer)
         contrast(onError, error)
+        contrast(onErrorContainer, errorContainer)
     }
 
     @Test
     fun allStatesHaveTheExpectedMotion() {
         val states =
             mapOf(
-                ConnectionState.DISCONNECTED to Silhouette.Square,
+                ConnectionState.DISCONNECTED to Silhouette.Off,
                 ConnectionState.CONNECTING to Silhouette.Pending,
                 ConnectionState.RECONNECTING to Silhouette.Pending,
                 ConnectionState.CONNECTED to Silhouette.Connected,
@@ -93,7 +94,7 @@ class ExpressiveUiTest {
         }
         assertEquals(3_000, Silhouette.Pending.periodMillis)
         assertEquals(24_000, Silhouette.Connected.periodMillis)
-        listOf(Silhouette.Square, Silhouette.Waiting, Silhouette.Blocked).forEach { assertEquals(0, it.periodMillis) }
+        listOf(Silhouette.Off, Silhouette.Waiting, Silhouette.Blocked).forEach { assertEquals(0, it.periodMillis) }
     }
 
     @Test

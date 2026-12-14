@@ -16,15 +16,22 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +51,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -65,12 +75,9 @@ import org.fptn.vpn.services.tile.FptnTileService
 import org.fptn.vpn.services.vpn.FptnService
 import org.fptn.vpn.services.vpn.FptnServiceState
 import org.fptn.vpn.ui.common.BottomNavBar
-import org.fptn.vpn.ui.common.RowIcon
+import org.fptn.vpn.ui.common.ConnectedServer
 import org.fptn.vpn.ui.common.ServerDropdown
 import org.fptn.vpn.ui.common.ShareDialog
-import org.fptn.vpn.ui.common.SupportingText
-import org.fptn.vpn.ui.common.TonalCard
-import org.fptn.vpn.ui.common.displayServerInfo
 import org.fptn.vpn.ui.common.findActivity
 import org.fptn.vpn.utils.PermissionsUtils
 import org.fptn.vpn.utils.SharedPrefUtils
@@ -382,18 +389,14 @@ fun HomeScreen(
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            HomeDashboard(
+                state = connectionState,
+                resumed = isResumed,
+                status = statusText,
+                timer = if (showConnectedUi) timerText else null,
+                hasError = serviceState.exception != null,
+                onToggle = ::onToggleConnectClick,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    RowIcon(R.drawable.ic_logo)
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
-                }
                 if (showPermissionWarning) {
                     FilledTonalButton(
                         onClick = {
@@ -401,36 +404,13 @@ fun HomeScreen(
                             visitedPin = false
                             showBackgroundSetupDialog = true
                         },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) {
                         Text(stringResource(R.string.permission_warning_text), textAlign = TextAlign.Center)
                     }
                 }
-                ConnectionControl(connectionState, isResumed, ::onToggleConnectClick)
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.headlineLarge,
-                    textAlign = TextAlign.Center,
-                    color =
-                        if (connectionState == ConnectionState.BLOCKED || serviceState.exception != null) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
                 if (showConnectedUi) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        SupportingText(stringResource(R.string.connection_time))
-                        Text(timerText, style = MaterialTheme.typography.titleLarge)
-                    }
-                    TonalCard {
-                        SupportingText(stringResource(R.string.server_label))
-                        Text(
-                            connectedServerInfo.orEmpty().displayServerInfo(),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
+                    ConnectedServer(serverEntities, connectedServerInfo.orEmpty())
                     TrafficCard(
                         downloadSpeed = downloadSpeed,
                         uploadSpeed = uploadSpeed,
@@ -557,5 +537,60 @@ private fun openBatteryOptimizationSettings(context: Context) {
         context.startActivity(intent)
     } catch (e: Exception) {
         PermissionsUtils.openMiuiBackgroundSettings(context)
+    }
+}
+
+@Composable
+internal fun HomeDashboard(
+    state: ConnectionState,
+    resumed: Boolean,
+    status: String,
+    timer: String?,
+    hasError: Boolean,
+    onToggle: () -> Unit,
+    details: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Image(
+                painterResource(R.drawable.ic_logo),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp).background(colors.primary, CircleShape).padding(6.dp),
+            )
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+        }
+        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(24.dp))
+        ConnectionControl(state, resumed, onToggle)
+        Text(
+            text = status,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            color = if (state == ConnectionState.BLOCKED || hasError) colors.error else colors.onSurface,
+            modifier = Modifier.padding(top = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (timer != null) {
+            val label = stringResource(R.string.connection_time)
+            Text(
+                timer,
+                style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { contentDescription = "$label $timer" },
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Column(
+            Modifier.fillMaxWidth().padding(top = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = details,
+        )
     }
 }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,10 +29,10 @@ fun ServerDropdown(
     val title = stringResource(R.string.select_server)
     SettingsGroup(modifier) {
         SettingsRow(
+            hasValue = true,
             modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClickLabel = title) { open = true },
-            trailing = { RowIcon(R.drawable.fptn_ms_expand_more) },
+            trailing = { if (enabled) RowIcon(R.drawable.fptn_ms_expand_more) },
         ) {
-            SupportingText(title)
             ServerRow(selected, Modifier.fillMaxWidth())
         }
     }
@@ -51,7 +50,9 @@ fun ServerDropdown(
                                     if (enabled) onSelect(server)
                                     open = false
                                 },
-                            trailing = { RadioButton(checked, onClick = null) },
+                            selected = checked,
+                            hasValue = !server.IsAuto() && server.pingMs != 0L,
+                            trailing = { if (checked) RowIcon(R.drawable.fptn_ms_check) },
                         ) {
                             ServerRow(server, Modifier.fillMaxWidth())
                         }

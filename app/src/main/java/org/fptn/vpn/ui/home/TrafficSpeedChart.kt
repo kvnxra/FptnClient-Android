@@ -31,7 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 private const val BUFFER_SIZE = 300
@@ -47,6 +49,11 @@ internal fun TrafficSpeedChart(sample: LongArray?) {
     }
     val colors = MaterialTheme.colorScheme
     val path = remember { Path() }
+    val density = LocalDensity.current
+    val upload =
+        remember(density) {
+            with(density) { PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())) }
+        }
     Canvas(Modifier.fillMaxWidth().height(100.dp)) {
         for (i in 1..3) {
             val y = size.height * i / 4
@@ -64,7 +71,7 @@ internal fun TrafficSpeedChart(sample: LongArray?) {
                 if (index == 0) path.moveTo(0f, y) else path.lineTo(step * index, y)
             }
             val color = if (series == 0) colors.primary else colors.tertiary
-            drawPath(path, color, style = Stroke(width = 2.dp.toPx()))
+            drawPath(path, color, style = Stroke(width = 2.dp.toPx(), pathEffect = if (series == 0) null else upload))
             path.lineTo(size.width, size.height)
             path.lineTo(0f, size.height)
             path.close()
