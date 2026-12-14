@@ -20,7 +20,8 @@ abstract class ComposeUiTest {
     fun launchHost() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val intent =
-            MainActivity.intentForRoute(instrumentation.targetContext, AppRoute.LOGIN)
+            MainActivity
+                .intentForRoute(instrumentation.targetContext, AppRoute.LOGIN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         activity = instrumentation.startActivitySync(intent) as MainActivity
     }

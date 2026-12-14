@@ -16,8 +16,8 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -83,7 +83,7 @@ fun BottomNavBar(
     val appearance = LocalAppearance.current.value
     val floating = appearance.floatingNavigation
     val items = visibleActions(appearance.showShareAction)
-    val width = LocalConfiguration.current.screenWidthDp - if (floating) 32 else 0
+    val width = LocalWindowInfo.current.containerSize.width / density.density - if (floating) 32 else 0
     val showAll = width / items.size / density.fontScale >= 96f
     val palette = MaterialTheme.colorScheme
     val actions =

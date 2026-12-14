@@ -34,6 +34,7 @@ class DashboardInstrumentedTest : ComposeUiTest() {
         if (InstrumentationRegistry.getArguments().getString("screenshots") != "true") return
         compose.waitForIdle()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.uiAutomation.waitForIdle(300, 5_000)
         val screen = instrumentation.uiAutomation.takeScreenshot()
         File(instrumentation.targetContext.cacheDir, "$name.png").outputStream().use {
             screen.compress(Bitmap.CompressFormat.PNG, 100, it)

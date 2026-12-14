@@ -34,8 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -127,7 +127,9 @@ private fun ThemePicker(
     val light = appearancePalette(false, appearance.dynamicColors)
     val dark = appearancePalette(true, appearance.dynamicColors)
     val black = remember(dark) { dark.amoled() }
-    val columns = if (LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale >= 400) 4 else 2
+    val density = LocalDensity.current
+    val width = LocalWindowInfo.current.containerSize.width / density.density
+    val columns = if (width / density.fontScale >= 400) 4 else 2
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ThemeMode.entries.chunked(columns).forEach { modes ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -51,6 +51,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -551,10 +553,9 @@ internal fun HomeDashboard(
     details: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val window = LocalWindowInfo.current.containerSize
+    val wide = window.width > window.height && window.width / LocalDensity.current.density >= 600
+    val brand: @Composable () -> Unit = {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -567,15 +568,19 @@ internal fun HomeDashboard(
             )
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
         }
-        Spacer(Modifier.weight(1f))
-        Spacer(Modifier.height(24.dp))
+    }
+    val control: @Composable () -> Unit = {
         ConnectionControl(state, resumed, onToggle)
         Text(
             text = status,
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             color = if (state == ConnectionState.BLOCKED || hasError) colors.error else colors.onSurface,
-            modifier = Modifier.padding(top = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier =
+                Modifier
+                    .padding(
+                        top = if (wide) 8.dp else 20.dp,
+                    ).semantics { liveRegion = LiveRegionMode.Polite },
         )
         if (timer != null) {
             val label = stringResource(R.string.connection_time)
@@ -586,11 +591,34 @@ internal fun HomeDashboard(
                 modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { contentDescription = "$label $timer" },
             )
         }
-        Spacer(Modifier.weight(1f))
-        Column(
-            Modifier.fillMaxWidth().padding(top = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = details,
-        )
+    }
+    val scroll = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+    if (wide) {
+        Row(
+            scroll,
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                control()
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                brand()
+                details()
+            }
+        }
+    } else {
+        Column(scroll, horizontalAlignment = Alignment.CenterHorizontally) {
+            brand()
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
+            control()
+            Spacer(Modifier.weight(1f))
+            Column(
+                Modifier.fillMaxWidth().padding(top = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = details,
+            )
+        }
     }
 }

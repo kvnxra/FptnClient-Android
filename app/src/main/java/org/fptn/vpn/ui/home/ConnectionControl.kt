@@ -30,7 +30,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -151,6 +152,7 @@ internal fun ConnectionControl(
     resumed: Boolean,
     onClick: () -> Unit,
 ) {
+    val compact = LocalWindowInfo.current.containerSize.height / LocalDensity.current.density < 700
     val shape = state.silhouette()
     val outline = remember { Outline(shape) }
     val angle = remember { Animatable(0f) }
@@ -199,7 +201,7 @@ internal fun ConnectionControl(
     val action = if (state.isActiveState) R.string.disconnect_vpn else R.string.connect_vpn
     Box(
         Modifier
-            .size(if (LocalConfiguration.current.screenHeightDp < 700) 160.dp else 216.dp)
+            .size(if (compact) 160.dp else 216.dp)
             .onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .then(if (focused) Modifier.border(2.dp, colors.primary, RoundedCornerShape(40.dp)) else Modifier)
             .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick),
