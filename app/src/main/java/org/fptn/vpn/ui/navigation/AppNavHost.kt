@@ -21,6 +21,7 @@ import org.fptn.vpn.ui.home.HomeScreen
 import org.fptn.vpn.ui.login.LoginScreen
 import org.fptn.vpn.ui.logs.LogsScreen
 import org.fptn.vpn.ui.perappvpn.PerAppVpnModeScreen
+import org.fptn.vpn.ui.settings.AppearanceScreen
 import org.fptn.vpn.ui.settings.SettingsScreen
 import org.fptn.vpn.ui.splash.SplashRoute
 import org.fptn.vpn.ui.splash.SplashScreen
@@ -44,6 +45,7 @@ object AppRoute {
     const val BYPASS_METHODS = "bypass_methods"
     const val EXPERIMENTAL_SETTINGS = "experimental_settings"
     const val SETTINGS = "settings"
+    const val APPEARANCE = "appearance"
     const val HOME = "home"
 }
 
@@ -192,9 +194,20 @@ fun AppNavHost(
                 },
             )
         }
+        composable(AppRoute.APPEARANCE) {
+            AppearanceScreen(
+                onNavigateHome = { navController.navigate(AppRoute.HOME) { launchSingleTop = true } },
+                onNavigateSettings = { navController.navigate(AppRoute.SETTINGS) { launchSingleTop = true } },
+            )
+        }
         composable(AppRoute.SETTINGS) {
             // Reachable from every sub-screen's BottomNavBar, including HomeScreen's.
             SettingsScreen(
+                onNavigateAppearance = {
+                    if (!vpnState.isActiveState && sniState != SniCheckerServiceState.ACTIVE) {
+                        navController.navigate(AppRoute.APPEARANCE) { launchSingleTop = true }
+                    }
+                },
                 onLoggedOut = {
                     navController.navigate(AppRoute.LOGIN) {
                         popUpTo(0) { inclusive = true }

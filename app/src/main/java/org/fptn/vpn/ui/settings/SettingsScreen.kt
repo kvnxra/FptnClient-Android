@@ -6,24 +6,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,42 +19,37 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.elvishew.xlog.XLog
 import org.fptn.vpn.R
 import org.fptn.vpn.enums.AppLogLevel
+import org.fptn.vpn.ui.common.ActionRow
+import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.ui.common.BottomNavBar
+import org.fptn.vpn.ui.common.ChoiceRow
 import org.fptn.vpn.ui.common.HtmlLinkText
-import org.fptn.vpn.ui.common.LegacySpinner
+import org.fptn.vpn.ui.common.ScreenTitle
+import org.fptn.vpn.ui.common.SectionTitle
+import org.fptn.vpn.ui.common.SettingsGroup
+import org.fptn.vpn.ui.common.SettingsRow
 import org.fptn.vpn.ui.common.ShareDialog
-import org.fptn.vpn.ui.common.legacyDrawableBackground
-import org.fptn.vpn.ui.theme.Gray
-import org.fptn.vpn.ui.theme.White
+import org.fptn.vpn.ui.common.SupportingText
+import org.fptn.vpn.ui.common.SwitchRow
+import org.fptn.vpn.ui.theme.LocalAppearance
 import org.fptn.vpn.utils.PermissionsUtils
 import org.fptn.vpn.utils.SharedPrefUtils
-import org.fptn.vpn.utils.startIfResolvable
 import org.fptn.vpn.utils.XLogInitializer
+import org.fptn.vpn.utils.startIfResolvable
 
 private const val TAG = "SettingsScreen"
 
-/**
- * Compose port of the legacy `SettingsActivity` / `settings_layout.xml`. Reuses
- * [SettingsViewModel] unchanged. Every sub-screen it links to (Update Token, Bypass Methods,
- * Per-App VPN Mode, Experimental Settings, Logs, Backup, Home) is a Compose destination in the
- * same nav graph, so those rows navigate straight through the passed-in callbacks.
- */
 @Composable
 fun SettingsScreen(
     onLoggedOut: () -> Unit,
@@ -77,6 +59,7 @@ fun SettingsScreen(
     onNavigatePerAppVpnMode: () -> Unit,
     onNavigateExperimentalSettings: () -> Unit,
     onNavigateLogs: () -> Unit,
+    onNavigateAppearance: () -> Unit,
     onNavigateBackup: () -> Unit,
     viewModel: SettingsViewModel = viewModel(),
 ) {
@@ -116,193 +99,124 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .legacyDrawableBackground(R.drawable.application_background)
-            // Excludes the bottom side deliberately: BottomNavBar consumes the navigation-bar
-            // inset itself so its background reaches the real screen edge instead of floating
-            // above it with the screen background showing through underneath (see
-            // BottomNavBar's window insets listener).
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.icon_settings_circle_100),
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(top = 30.dp)
-                    .size(80.dp),
-            )
-            Text(
-                text = appVersion,
-                color = White,
-                modifier = Modifier.padding(top = 10.dp),
-            )
-
-            SettingsCard {
-                HtmlLinkText(
-                    html = stringResource(R.string.info_message_html),
-                    color = White,
-                    bold = true,
-                    modifier = Modifier.fillMaxWidth(),
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+            ScreenTitle(stringResource(R.string.menu_settings))
+            SettingsGroup(Modifier.padding(top = 8.dp)) {
+                ActionRow(
+                    title = stringResource(R.string.appearance),
+                    description = stringResource(LocalAppearance.current.value.theme.label),
+                    icon = R.drawable.ic_palette,
+                    onClick = onNavigateAppearance,
                 )
             }
 
-            SettingsNavRow(
-                icon = R.drawable.ic_baseline_update_24,
-                title = stringResource(R.string.update_token_button),
-                onClick = onNavigateUpdateToken,
-            ) {
-                HtmlLinkText(
-                    html = stringResource(R.string.settings_token_info_html),
-                    color = Gray,
-                    fontSize = 12.sp,
-                    modifier = Modifier.fillMaxWidth(),
+            SectionTitle(stringResource(R.string.account))
+            SettingsGroup {
+                ActionRow(
+                    icon = R.drawable.ic_baseline_update_24,
+                    title = stringResource(R.string.update_token_button),
+                    onClick = onNavigateUpdateToken,
+                )
+                SettingsRow { HtmlLinkText(stringResource(R.string.settings_token_info_html)) }
+            }
+
+            SectionTitle(stringResource(R.string.connection_settings))
+            SettingsGroup {
+                ActionRow(
+                    icon = R.drawable.ic_logo_24,
+                    title = stringResource(R.string.bypass_methods_title),
+                    description = stringResource(R.string.bypass_methods_info),
+                    onClick = onNavigateBypassMethods,
+                )
+                ActionRow(
+                    icon = R.drawable.ic_per_app_vpn_mode,
+                    title = stringResource(R.string.per_app_vpn_settings_title),
+                    description = stringResource(R.string.per_app_vpn_mode_info),
+                    onClick = onNavigatePerAppVpnMode,
+                )
+                ActionRow(
+                    icon = R.drawable.ic_experimental_features_24,
+                    title = stringResource(R.string.experimental_features_label),
+                    description = stringResource(R.string.experimental_features_info),
+                    onClick = onNavigateExperimentalSettings,
                 )
             }
 
-            SettingsNavRow(
-                icon = R.drawable.ic_logo_24,
-                title = stringResource(R.string.bypass_methods_title),
-                description = stringResource(R.string.bypass_methods_info),
-                onClick = onNavigateBypassMethods,
-            )
-
-            SettingsNavRow(
-                icon = R.drawable.ic_per_app_vpn_mode,
-                title = stringResource(R.string.per_app_vpn_settings_title),
-                description = stringResource(R.string.per_app_vpn_mode_info),
-                onClick = onNavigatePerAppVpnMode,
-            )
-
-            SettingsNavRow(
-                icon = R.drawable.ic_experimental_features_24,
-                title = stringResource(R.string.experimental_features_label),
-                description = stringResource(R.string.experimental_features_info),
-                onClick = onNavigateExperimentalSettings,
-            )
-
-            SettingsCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(R.drawable.user_permissions_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.required_permissions),
-                        color = White,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                }
-                Column(modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = 4.dp)) {
-                    PermissionRow(
-                        icon = R.drawable.eco_battery_24,
-                        label = stringResource(R.string.battery_optimization_request_dialog_title),
-                        granted = batteryOptimizationGranted,
-                        onRequest = { showBatteryOptimizationDialog = true },
-                    )
-                    PermissionRow(
-                        icon = R.drawable.cloud_back_up_24,
-                        label = stringResource(R.string.background_data_request_dialog_title),
-                        granted = backgroundDataGranted,
-                        onRequest = { showBackgroundDataDialog = true },
-                    )
-                }
+            SectionTitle(stringResource(R.string.required_permissions))
+            SettingsGroup {
+                SwitchRow(
+                    icon = R.drawable.eco_battery_24,
+                    text = stringResource(R.string.battery_optimization_request_dialog_title),
+                    checked = batteryOptimizationGranted,
+                    onCheckedChange = { if (!batteryOptimizationGranted) showBatteryOptimizationDialog = true },
+                )
+                SwitchRow(
+                    icon = R.drawable.cloud_back_up_24,
+                    text = stringResource(R.string.background_data_request_dialog_title),
+                    checked = backgroundDataGranted,
+                    onCheckedChange = { if (!backgroundDataGranted) showBackgroundDataDialog = true },
+                )
             }
 
-            SettingsNavRow(
-                icon = R.drawable.ic_logo_24,
-                title = stringResource(R.string.logs),
-                description = stringResource(R.string.view_and_copy_application_logs),
-                onClick = onNavigateLogs,
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.log_level_title),
-                            color = White,
-                            fontSize = 14.sp,
-                            modifier = Modifier.weight(1f),
-                        )
-                        LegacySpinner(
-                            items = AppLogLevel.entries,
-                            selected = logLevel,
-                            label = { logLevelLabel(it) },
-                            onSelect = {
-                                logLevel = it
-                                SharedPrefUtils.saveLogLevel(context, it)
-                                XLogInitializer.init(context)
-                                XLog.tag(TAG).i("Log level changed [level=%s]", it)
-                            },
-                            width = 200.dp,
-                            maxVisibleItems = 3,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.clear_logs_button),
-                        color = Gray,
-                        fontSize = 13.sp,
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier
-                            .padding(top = 10.dp)
-                            .clickable { showClearLogsConfirm = true },
-                    )
-                }
+            SectionTitle(stringResource(R.string.logs))
+            SettingsGroup {
+                ActionRow(
+                    title = stringResource(R.string.logs),
+                    description = stringResource(R.string.view_and_copy_application_logs),
+                    onClick = onNavigateLogs,
+                )
+                ChoiceRow(
+                    title = stringResource(R.string.log_level_title),
+                    items = AppLogLevel.entries,
+                    selected = logLevel,
+                    label = { logLevelLabel(it) },
+                    onSelect = {
+                        logLevel = it
+                        SharedPrefUtils.saveLogLevel(context, it)
+                        XLogInitializer.init(context)
+                        XLog.tag(TAG).i("Log level changed [level=%s]", it)
+                    },
+                )
+                ActionRow(
+                    title = stringResource(R.string.clear_logs_button),
+                    onClick = { showClearLogsConfirm = true },
+                    destructive = true,
+                )
+            }
+            SettingsGroup(Modifier.padding(top = 24.dp)) {
+                ActionRow(
+                    icon = R.drawable.cloud_back_up_24,
+                    title = stringResource(R.string.backups_title),
+                    description = stringResource(R.string.backups_info),
+                    onClick = onNavigateBackup,
+                )
             }
 
-            SettingsNavRow(
-                icon = R.drawable.cloud_back_up_24,
-                title = stringResource(R.string.backups_title),
-                description = stringResource(R.string.backups_info),
-                onClick = onNavigateBackup,
-            )
-
-            SettingsCard {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { sponsorsExpanded = !sponsorsExpanded },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_sponsors_update_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.sponsors_text) + if (sponsorsExpanded) "  ▲" else "  ▼",
-                        color = White,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
+            SectionTitle(stringResource(R.string.about_fptn))
+            SettingsGroup {
+                SettingsRow {
+                    SupportingText(appVersion)
+                    HtmlLinkText(stringResource(R.string.info_message_html), bold = true)
                 }
+                ActionRow(
+                    icon = R.drawable.ic_sponsors_update_24,
+                    title = stringResource(R.string.sponsors_text),
+                    expanded = sponsorsExpanded,
+                    onClick = { sponsorsExpanded = !sponsorsExpanded },
+                )
                 if (sponsorsExpanded) {
-                    HtmlLinkText(
-                        html = stringResource(R.string.sponsors_usernames),
-                        color = White,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, top = 4.dp),
-                    )
+                    SettingsRow { HtmlLinkText(stringResource(R.string.sponsors_usernames)) }
                 }
             }
-
-            SettingsNavRow(
-                icon = R.drawable.ic_baseline_logout_24,
-                title = stringResource(R.string.logout_button),
-                onClick = { showLogoutConfirm = true },
-            )
+            SettingsGroup(Modifier.padding(top = 24.dp)) {
+                ActionRow(
+                    icon = R.drawable.ic_baseline_logout_24,
+                    title = stringResource(R.string.logout_button),
+                    destructive = true,
+                    onClick = { showLogoutConfirm = true },
+                )
+            }
         }
 
         BottomNavBar(
@@ -319,7 +233,7 @@ fun SettingsScreen(
     }
 
     if (showLogoutConfirm) {
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { showLogoutConfirm = false },
             title = { Text(stringResource(R.string.dialog_logout_title)) },
             text = { Text(stringResource(R.string.dialog_logout_message)) },
@@ -337,7 +251,7 @@ fun SettingsScreen(
     }
 
     if (showBatteryOptimizationDialog) {
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { showBatteryOptimizationDialog = false },
             title = { Text(stringResource(R.string.battery_optimization_request_dialog_title)) },
             text = { Text(stringResource(R.string.battery_optimization_request_dialog_text)) },
@@ -357,7 +271,7 @@ fun SettingsScreen(
     }
 
     if (showBackgroundDataDialog) {
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { showBackgroundDataDialog = false },
             title = { Text(stringResource(R.string.background_data_request_dialog_title)) },
             text = { Text(stringResource(R.string.background_data_request_dialog_text)) },
@@ -377,7 +291,7 @@ fun SettingsScreen(
     }
 
     if (showClearLogsConfirm) {
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { showClearLogsConfirm = false },
             title = { Text(stringResource(R.string.dialog_clear_logs_title)) },
             text = { Text(stringResource(R.string.dialog_clear_logs_message)) },
@@ -409,102 +323,6 @@ private fun requestBackgroundDataTransferPermission(context: android.content.Con
     val intent = Intent(Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS)
     intent.data = Uri.parse("package:" + context.packageName)
     context.startIfResolvable(intent)
-}
-
-@Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .legacyDrawableBackground(R.drawable.round_settings_back_white10_20)
-            .padding(16.dp),
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun SettingsNavRow(
-    icon: Int,
-    title: String,
-    description: String? = null,
-    onClick: () -> Unit,
-    content: @Composable (() -> Unit)? = null,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .legacyDrawableBackground(R.drawable.round_settings_back_white10_20),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-            )
-            Text(
-                text = title,
-                color = White,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp),
-            )
-            Image(
-                painter = painterResource(R.drawable.ic_outline_arrow_forward_ios_16),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-            )
-        }
-        if (description != null) {
-            Text(
-                text = description,
-                color = Gray,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-            )
-        }
-        content?.let {
-            Box(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
-                it()
-            }
-        }
-    }
-}
-
-@Composable
-private fun PermissionRow(icon: Int, label: String, granted: Boolean, onRequest: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(
-            painter = painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.size(28.dp),
-        )
-        Text(
-            text = label,
-            color = White,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 8.dp),
-        )
-        Switch(
-            checked = granted,
-            onCheckedChange = { if (!granted) onRequest() },
-        )
-    }
 }
 
 @Composable

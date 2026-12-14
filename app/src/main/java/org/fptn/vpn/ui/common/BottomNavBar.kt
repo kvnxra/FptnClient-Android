@@ -1,35 +1,60 @@
 package org.fptn.vpn.ui.common
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import org.fptn.vpn.R
+import org.fptn.vpn.ui.theme.LocalAppearance
 
-/**
- * Compose wrapper around the app's real `BottomNavigationView` (Home / Settings / Share),
- * reproducing `CustomBottomNavigationListener`'s navigation behavior. Kept as an `AndroidView`
- * rather than a Compose `NavigationBar`, so the selected/unselected item styling that comes
- * from the app's Material theme stays pixel-identical instead of being re-derived.
- *
- * [isHomeScreen]/[isSettingsScreen] mirror the legacy `context instanceof HomeActivity` /
- * `context instanceof SettingsActivity` checks that predate the Compose port: every screen
- * under Settings (Logs, PerAppVpnMode, UpdateToken, Backup, BypassMethods,
- * ExperimentalSettings) shows the Settings tab as selected without *being* the Settings
- * screen, so re-tapping "Settings" from one of them must still navigate to the real Settings
- * screen.
- *
- * [settingsEnabled] mirrors `HomeActivity`'s `settingsMenuItem.setEnabled(!activeState)`: Home
- * disables the Settings tab while a VPN connection is active/connecting, so the user can't
- * navigate away mid-connection. [homeEnabled] is the same idea used by BypassMethodsScreen: while
- * SNI auto-select checking is running, both tabs are disabled so the user can't navigate away and
- * lose sight of it (the app also always reopens directly on BypassMethodsScreen while checking is
- * active — see `SplashScreen`'s `sniActive` routing). Every other screen leaves both at the
- * default (always enabled).
- */
+internal enum class BarAction(val label: Int, val icon: Int) {
+    Home(R.string.menu_home, R.drawable.ic_baseline_home_24),
+    Settings(R.string.menu_settings, R.drawable.ic_baseline_settings_24),
+    Share(R.string.menu_share, R.drawable.ic_baseline_share_24),
+}
+
+internal class BarActions(
+    private val isHome: Boolean,
+    private val isSettings: Boolean,
+    private val homeEnabled: Boolean,
+    private val settingsEnabled: Boolean,
+    private val onHome: () -> Unit,
+    private val onSettings: () -> Unit,
+    private val onShare: () -> Unit,
+) {
+    fun selected(action: BarAction): Boolean = action == if (isHome) BarAction.Home else BarAction.Settings
+
+    fun enabled(action: BarAction): Boolean = when (action) {
+        BarAction.Home -> homeEnabled
+        BarAction.Settings -> settingsEnabled
+        BarAction.Share -> true
+    }
+
+    fun click(action: BarAction) {
+        if (!enabled(action)) return
+        // Settings stays selected on its subpages, where tapping it returns to Settings.
+        when (action) {
+            BarAction.Home -> if (!isHome) onHome()
+            BarAction.Settings -> if (!isSettings) onSettings()
+            BarAction.Share -> onShare()
+        }
+    }
+}
+
 @Composable
 fun BottomNavBar(
     isHomeScreen: Boolean,
@@ -41,68 +66,33 @@ fun BottomNavBar(
     homeEnabled: Boolean = true,
     settingsEnabled: Boolean = true,
 ) {
-    val selectedItemId = if (isHomeScreen) R.id.menuHome else R.id.menuSettings
-
-    AndroidView(
-        modifier = modifier.fillMaxWidth(),
-        factory = { context ->
-            BottomNavigationView(context).apply {
-                inflateMenu(R.menu.bottom_nav_bar_menu)
-                // The bar's own background must reach the real bottom edge of the screen
-                // (behind the gesture nav bar) rather than floating above it, so consume the
-                // navigation-bar inset here as bottom padding instead of letting an ancestor
-                // Composable's `safeDrawingPadding` push the whole bar upward and expose the
-                // screen background underneath.
-                ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
-                    val navBarInset = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-                    view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, navBarInset)
-                    insets
-                }
-            }
-        },
-        update = { view ->
-            // `BottomNavigationView.setSelectedItemId`/toggling a menu item's `isEnabled` can
-            // synchronously redispatch through whichever listener is *currently* attached —
-            // and since this lambda only re-registers fresh listeners at the end, an in-between
-            // dispatch would run the *previous* recomposition's listener, closed over its stale
-            // enabled/screen flags. That's exactly what fired a real "navigate to Settings" the
-            // instant `settingsEnabled` flipped to false (SNI checking started): the old,
-            // still-enabled listener ran before being replaced. Detach listeners first, so
-            // nothing can fire off a mutation below, then reattach fresh ones with current
-            // values once the view's state is settled.
-            view.setOnItemSelectedListener(null)
-            view.setOnItemReselectedListener(null)
-
-            if (view.selectedItemId != selectedItemId) {
-                view.selectedItemId = selectedItemId
-            }
-            view.menu.findItem(R.id.menuHome)?.isEnabled = homeEnabled
-            view.menu.findItem(R.id.menuSettings)?.isEnabled = settingsEnabled
-
-            view.setOnItemSelectedListener { item ->
-                when (item.itemId) {
-                    selectedItemId -> true
-                    R.id.menuHome -> {
-                        if (homeEnabled) onNavigateHome()
-                        true
-                    }
-                    R.id.menuSettings -> {
-                        if (settingsEnabled) onNavigateSettings()
-                        true
-                    }
-                    R.id.menuShare -> {
-                        onShare()
-                        false
-                    }
-                    else -> false
-                }
-            }
-            view.setOnItemReselectedListener { item ->
-                when (item.itemId) {
-                    R.id.menuSettings -> if (!isSettingsScreen && settingsEnabled) onNavigateSettings()
-                    R.id.menuHome -> if (!isHomeScreen && homeEnabled) onNavigateHome()
-                }
-            }
-        },
+    val density = LocalDensity.current
+    if (WindowInsets.ime.getBottom(density) > 0) return
+    val floating = LocalAppearance.current.value.floatingNavigation
+    val showLabels = LocalConfiguration.current.screenWidthDp / density.fontScale >= 340
+    val actions = BarActions(
+        isHomeScreen, isSettingsScreen, homeEnabled, settingsEnabled, onNavigateHome, onNavigateSettings, onShare,
     )
+    NavigationBar(
+        modifier = if (floating) {
+            modifier.padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(28.dp))
+        } else {
+            modifier
+        },
+        windowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        BarAction.entries.forEach { action ->
+            val title = stringResource(action.label)
+            NavigationBarItem(
+                selected = actions.selected(action),
+                enabled = actions.enabled(action),
+                onClick = { actions.click(action) },
+                icon = {
+                    Icon(painterResource(action.icon), if (showLabels) null else title, Modifier.size(24.dp))
+                },
+                label = if (showLabels) { { Text(title) } } else null,
+            )
+        }
+    }
 }
