@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/expressive-ui
+      - feature/expressive-polish
 
 permissions:
   contents: read

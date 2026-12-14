@@ -1,6 +1,24 @@
 package org.fptn.vpn.ui.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import org.fptn.vpn.ui.theme.LocalMotionScale
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +67,35 @@ object AppRoute {
     const val HOME = "home"
 }
 
+// NavHost can retain both destinations for a frame even for a snap. Give
+// each page its own background and clip translated content to the viewport.
+private fun NavGraphBuilder.page(route: String, content: @Composable () -> Unit) {
+    composable(route) {
+        Box(Modifier.fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.background)) {
+            content()
+        }
+    }
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.rootChange(): Boolean {
+    fun String?.root() = this == AppRoute.HOME || this == AppRoute.SETTINGS
+    return initialState.destination.route.root() && targetState.destination.route.root()
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.enterPage(distance: Int): EnterTransition =
+    when {
+        initialState.destination.route == AppRoute.SPLASH -> EnterTransition.None
+        rootChange() -> fadeIn(tween(110, delayMillis = 70))
+        else -> fadeIn(tween(160, delayMillis = 100)) + slideInHorizontally(tween(260)) { distance }
+    }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.leavePage(): ExitTransition =
+    when {
+        initialState.destination.route == AppRoute.SPLASH -> ExitTransition.None
+        rootChange() -> fadeOut(tween(70))
+        else -> fadeOut(tween(100))
+    }
+
 @Composable
 fun AppNavHost(
     navController: NavHostController = rememberNavController(),
@@ -74,18 +121,18 @@ fun AppNavHost(
         }
     }
 
+    val animate = LocalMotionScale.current > 0f
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    val distance = with(LocalDensity.current) { 16.dp.roundToPx() } * direction
     NavHost(
         navController = navController,
         startDestination = startRoute,
-        // The screen itself already switches instantly (this is a single Activity; navigating
-        // between routes doesn't re-create any window) — the default crossfade/scale transition
-        // just added visible lag on top of that with nothing to justify it, so drop it.
-        enterTransition = { EnterTransition.None },
-        exitTransition = { ExitTransition.None },
-        popEnterTransition = { EnterTransition.None },
-        popExitTransition = { ExitTransition.None },
+        modifier = Modifier.clipToBounds(),
+        enterTransition = { if (animate) enterPage(distance) else EnterTransition.None },
+        popEnterTransition = { if (animate) enterPage(-distance) else EnterTransition.None },
+        exitTransition = { if (animate) leavePage() else ExitTransition.None },
     ) {
-        composable(AppRoute.SPLASH) {
+        page(AppRoute.SPLASH) {
             SplashScreen(
                 onRouteResolved = { route ->
                     when (route) {
@@ -105,7 +152,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.LOGIN) {
+        page(AppRoute.LOGIN) {
             LoginScreen(
                 onLoginSuccess = {
                     navController.navigate(AppRoute.HOME) {
@@ -114,7 +161,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.HOME) {
+        page(AppRoute.HOME) {
             HomeScreen(
                 onNavigateSettings = {
                     navController.navigate(AppRoute.SETTINGS) { launchSingleTop = true }
@@ -127,7 +174,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.UPDATE_TOKEN) {
+        page(AppRoute.UPDATE_TOKEN) {
             // Reachable from Settings/HomeScreen's nav rows.
             UpdateTokenScreen(
                 onNavigateHome = {
@@ -141,7 +188,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.LOGS) {
+        page(AppRoute.LOGS) {
             // Only reachable today from SettingsScreen's nav row.
             LogsScreen(
                 onNavigateHome = {
@@ -152,7 +199,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.PER_APP_VPN_MODE) {
+        page(AppRoute.PER_APP_VPN_MODE) {
             // Only reachable today from SettingsScreen's nav row.
             PerAppVpnModeScreen(
                 onNavigateHome = {
@@ -163,7 +210,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.BACKUP) {
+        page(AppRoute.BACKUP) {
             // Only reachable today from SettingsScreen's nav row.
             BackupSettingsScreen(
                 onNavigateHome = {
@@ -174,7 +221,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.BYPASS_METHODS) {
+        page(AppRoute.BYPASS_METHODS) {
             // Reachable from Splash (first-run routing), Settings/HomeScreen's nav rows, and
             // SniCheckerService's notification tap intent.
             BypassMethodsScreen(
@@ -186,7 +233,7 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.EXPERIMENTAL_SETTINGS) {
+        page(AppRoute.EXPERIMENTAL_SETTINGS) {
             // Only reachable today from SettingsScreen's nav row.
             ExperimentalSettingsScreen(
                 onNavigateHome = {
@@ -197,13 +244,13 @@ fun AppNavHost(
                 },
             )
         }
-        composable(AppRoute.APPEARANCE) {
+        page(AppRoute.APPEARANCE) {
             AppearanceScreen(
                 onNavigateHome = { navController.navigate(AppRoute.HOME) { launchSingleTop = true } },
                 onNavigateSettings = { navController.navigate(AppRoute.SETTINGS) { launchSingleTop = true } },
             )
         }
-        composable(AppRoute.SETTINGS) {
+        page(AppRoute.SETTINGS) {
             // Reachable from every sub-screen's BottomNavBar, including HomeScreen's.
             SettingsScreen(
                 onNavigateAppearance = {

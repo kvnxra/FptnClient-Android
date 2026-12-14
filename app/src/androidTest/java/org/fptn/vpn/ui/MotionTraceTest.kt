@@ -85,7 +85,7 @@ class MotionTraceTest {
                                         state,
                                         visible,
                                         stringResource(label),
-                                        if (connected) "00:00:12" else null,
+                                        if (connected) { { "00:00:12" } } else null,
                                         false,
                                         {},
                                     ) {

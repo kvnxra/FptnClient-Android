@@ -1,9 +1,7 @@
 package org.fptn.vpn.ui.home
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,16 +20,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,7 +33,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.isActive
 import org.fptn.vpn.R
 import org.fptn.vpn.enums.ConnectionState
-import org.fptn.vpn.ui.theme.LocalAppearance
+import org.fptn.vpn.ui.theme.LocalMotionScale
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material3.ripple
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -124,7 +123,8 @@ private class Outline(
         }
         val start = points.copyOf()
         Animatable(0f).animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 400f, visibilityThreshold = 0.001f)) {
-            for (i in points.indices) points[i] = start[i] + (target[i] - start[i]) * value
+            val progress = value.coerceIn(0f, 1f)
+            for (i in points.indices) points[i] = start[i] + (target[i] - start[i]) * progress
             revision++
         }
     }
@@ -150,41 +150,38 @@ private class Outline(
 internal fun ConnectionControl(
     state: ConnectionState,
     resumed: Boolean,
+    diameter: Dp = 216.dp,
     onClick: () -> Unit,
 ) {
-    val compact = LocalWindowInfo.current.containerSize.height / LocalDensity.current.density < 700
     val shape = state.silhouette()
     val outline = remember { Outline(shape) }
-    val angle = remember { Animatable(0f) }
+    val phase = remember { RotationPhase() }
+    var angle by remember { mutableFloatStateOf(0f) }
     val scale = remember { Animatable(1f) }
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val focused by interactions.collectIsFocusedAsState()
-    var systemMotion by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        val duration = coroutineContext[MotionDurationScale]
-        snapshotFlow { (duration?.scaleFactor ?: 1f) > 0f }.collect { systemMotion = it }
-    }
+    val durationScale by rememberUpdatedState(LocalMotionScale.current)
+    val period by rememberUpdatedState(shape.periodMillis)
     var visible by remember { mutableStateOf(false) }
-    val animate = resumed && visible && LocalAppearance.current.value.expressiveMotion && systemMotion
+    val animate = resumed && visible && durationScale > 0f
     LaunchedEffect(shape, animate) { outline.moveTo(shape, animate) }
     LaunchedEffect(animate, pressed) {
-        if (animate) scale.animateTo(if (pressed) 0.96f else 1f, tween(120)) else scale.snapTo(1f)
-    }
-    LaunchedEffect(shape.periodMillis, animate) {
-        if (!animate) {
-            angle.snapTo(0f)
-        } else if (shape.periodMillis == 0) {
-            if (angle.value != 0f) {
-                val nearest = kotlin.math.round(angle.value / 360f) * 360f
-                angle.animateTo(nearest, spring(dampingRatio = 0.85f, stiffness = 400f))
-                angle.snapTo(0f)
-            }
+        if (animate) {
+            scale.animateTo(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.85f, stiffness = 700f))
         } else {
-            val duration = coroutineContext[MotionDurationScale]
-            while (isActive && duration?.scaleFactor != 0f) {
-                angle.animateTo(angle.value + 360f, tween(shape.periodMillis, easing = LinearEasing))
-                angle.snapTo(angle.value % 360f)
+            scale.snapTo(1f)
+        }
+    }
+    val rotating = rotationAllowed(resumed, visible, durationScale, period)
+    LaunchedEffect(rotating) {
+        if (rotating) {
+            try {
+                while (isActive) {
+                    withFrameNanos { angle = phase.frame(it, period, durationScale) }
+                }
+            } finally {
+                phase.pause()
             }
         }
     }
@@ -201,15 +198,15 @@ internal fun ConnectionControl(
     val action = if (state.isActiveState) R.string.disconnect_vpn else R.string.connect_vpn
     Box(
         Modifier
-            .size(if (compact) 160.dp else 216.dp)
+            .size(diameter)
             .onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .then(if (focused) Modifier.border(2.dp, colors.primary, RoundedCornerShape(40.dp)) else Modifier)
-            .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick),
+            .clickable(interactionSource = interactions, indication = ripple(bounded = false, radius = diameter / 2), role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(
             Modifier.matchParentSize().graphicsLayer {
-                rotationZ = angle.value
+                rotationZ = angle
                 scaleX = scale.value
                 scaleY = scale.value
             },

@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.fptn.vpn.R
 import org.fptn.vpn.database.entity.ServerEntity
 import java.util.Locale
@@ -61,7 +62,7 @@ fun ServerRow(
     val auto = server?.IsAuto() == true
     val code = if (auto) null else server?.countryCode
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
             val flag = countryFlag(code)
             if (flag == null) {
                 RowIcon(if (auto) R.drawable.ic_logo else R.drawable.fptn_ms_public)
@@ -112,6 +113,6 @@ private fun ServerPing(ping: Long) {
         }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Spacer(Modifier.size(7.dp).background(color, CircleShape))
-        SupportingText(text)
+        Text(text, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp))
     }
 }

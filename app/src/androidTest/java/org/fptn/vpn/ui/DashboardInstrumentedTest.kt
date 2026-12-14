@@ -93,7 +93,7 @@ class DashboardInstrumentedTest : ComposeUiTest() {
                                 state,
                                 false,
                                 stringResource(labels.getValue(state)),
-                                if (connected) "00:01:23" else null,
+                                if (connected) { { "00:01:23" } } else null,
                                 false,
                                 {},
                             ) {

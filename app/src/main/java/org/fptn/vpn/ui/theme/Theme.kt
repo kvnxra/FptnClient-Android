@@ -14,6 +14,13 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
@@ -111,6 +118,8 @@ internal fun appearancePalette(
     }
 }
 
+internal val LocalMotionScale = compositionLocalOf { 0f }
+
 @Composable
 fun FptnTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -133,7 +142,15 @@ fun FptnTheme(content: @Composable () -> Unit) {
             }
         }
     }
-    CompositionLocalProvider(LocalAppearance provides store) {
+    var systemScale by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        val duration = coroutineContext[MotionDurationScale]
+        snapshotFlow { duration?.scaleFactor ?: 1f }.collect { systemScale = it }
+    }
+    CompositionLocalProvider(
+        LocalAppearance provides store,
+        LocalMotionScale provides if (appearance.expressiveMotion) systemScale else 0f,
+    ) {
         MaterialTheme(colorScheme = colors, typography = appTypography) {
             Surface(modifier = Modifier.fillMaxSize(), color = colors.background) {
                 Box(Modifier.safeDrawingPadding()) { content() }

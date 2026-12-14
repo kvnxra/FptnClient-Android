@@ -51,15 +51,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -389,16 +385,28 @@ fun HomeScreen(
         }
     }
 
+    val dialogVisible = showShareDialog || showTokenReminderDialog || showVpnSwitchDialog ||
+        showVpnSetupErrorDialog || showBackgroundSetupDialog || showConnectFailedHelpDialog
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             HomeDashboard(
                 state = connectionState,
-                resumed = isResumed,
+                resumed = isResumed && !dialogVisible,
                 status = statusText,
-                timer = if (showConnectedUi) timerText else null,
+                timer = if (showConnectedUi) { { timerText } } else null,
                 hasError = serviceState.exception != null,
                 onToggle = ::onToggleConnectClick,
             ) {
+                if (showConnectedUi) {
+                    ConnectedServer(serverEntities, connectedServerInfo.orEmpty())
+                } else {
+                    ServerDropdown(
+                        servers = serverEntities,
+                        selected = selectedServer,
+                        onSelect = { selectedServer = it },
+                        enabled = !activeState,
+                    )
+                }
                 if (showPermissionWarning) {
                     FilledTonalButton(
                         onClick = {
@@ -412,7 +420,6 @@ fun HomeScreen(
                     }
                 }
                 if (showConnectedUi) {
-                    ConnectedServer(serverEntities, connectedServerInfo.orEmpty())
                     TrafficCard(
                         downloadSpeed = downloadSpeed,
                         uploadSpeed = uploadSpeed,
@@ -420,13 +427,6 @@ fun HomeScreen(
                         uploadTraffic = uploadTraffic,
                         showChart = showTrafficChart,
                         speedSample = speedSample,
-                    )
-                } else {
-                    ServerDropdown(
-                        servers = serverEntities,
-                        selected = selectedServer,
-                        onSelect = { selectedServer = it },
-                        enabled = !activeState,
                     )
                 }
             }
@@ -547,14 +547,12 @@ internal fun HomeDashboard(
     state: ConnectionState,
     resumed: Boolean,
     status: String,
-    timer: String?,
+    timer: (() -> String)?,
     hasError: Boolean,
     onToggle: () -> Unit,
     details: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val window = LocalWindowInfo.current.containerSize
-    val wide = window.width > window.height && window.width / LocalDensity.current.density >= 600
     val brand: @Composable () -> Unit = {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -569,56 +567,56 @@ internal fun HomeDashboard(
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
         }
     }
-    val control: @Composable () -> Unit = {
-        ConnectionControl(state, resumed, onToggle)
-        Text(
-            text = status,
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-            color = if (state == ConnectionState.BLOCKED || hasError) colors.error else colors.onSurface,
-            modifier =
-                Modifier
-                    .padding(
-                        top = if (wide) 8.dp else 20.dp,
-                    ).semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        if (timer != null) {
-            val label = stringResource(R.string.connection_time)
-            Text(
-                timer,
-                style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { contentDescription = "$label $timer" },
-            )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Only the viewport chooses the layout. Neither a timer tick nor the
+        // appearance of the chart changes the origin of either column.
+        val wide = maxWidth >= 600.dp && maxWidth > maxHeight
+        val diameter = when {
+            maxHeight < 416.dp -> 160.dp
+            maxHeight < 580.dp -> 184.dp
+            else -> 216.dp
         }
-    }
-    val scroll = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
-    if (wide) {
-        Row(
-            scroll,
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                control()
+        val scroll = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+        val control: @Composable ColumnScope.() -> Unit = {
+            ConnectionControl(state, resumed, diameter, onToggle)
+            ConnectionStatus(status, state == ConnectionState.BLOCKED || hasError, resumed)
+            ConnectionTimer(timer)
+        }
+        if (wide) {
+            Row(scroll, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, content = control)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    brand()
+                    details()
+                }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        } else {
+            val topGap = ((maxHeight - 560.dp) / 3).coerceIn(12.dp, 72.dp)
+            Column(scroll, horizontalAlignment = Alignment.CenterHorizontally) {
                 brand()
-                details()
+                Spacer(Modifier.height(topGap))
+                control()
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = details,
+                )
             }
         }
-    } else {
-        Column(scroll, horizontalAlignment = Alignment.CenterHorizontally) {
-            brand()
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.height(24.dp))
-            control()
-            Spacer(Modifier.weight(1f))
-            Column(
-                Modifier.fillMaxWidth().padding(top = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                content = details,
-            )
-        }
     }
+}
+
+@Composable
+private fun ConnectionTimer(timer: (() -> String)?) {
+    val value = timer?.invoke()
+    val label = stringResource(R.string.connection_time)
+    Text(
+        value.orEmpty(),
+        minLines = 1,
+        style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics {
+            if (value != null) contentDescription = "$label $value"
+        },
+    )
 }

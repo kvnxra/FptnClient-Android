@@ -55,7 +55,7 @@ class DashboardBoundsTest : ComposeUiTest() {
                                 if (connected) ConnectionState.CONNECTED else ConnectionState.CONNECTING,
                                 false,
                                 stringResource(if (connected) R.string.connected else R.string.connecting),
-                                if (connected) "00:00:12" else null,
+                                if (connected) { { "00:00:12" } } else null,
                                 false,
                                 {},
                             ) {
