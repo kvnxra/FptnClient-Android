@@ -58,7 +58,6 @@ import org.fptn.vpn.ui.common.SettingsGroup
 import org.fptn.vpn.ui.common.SettingsRow
 import org.fptn.vpn.ui.common.ShareDialog
 import org.fptn.vpn.ui.common.SwitchRow
-import org.fptn.vpn.ui.common.TonalCard
 import org.fptn.vpn.utils.SharedPrefUtils
 
 private const val TAG = "PerAppVpnModeScreen"
@@ -113,9 +112,8 @@ fun PerAppVpnModeScreen(
         ) {
             item {
                 PageHeader(stringResource(R.string.per_app_vpn_settings_title))
-                TonalCard { HtmlLinkText(stringResource(R.string.settings_per_app_russian_notice)) }
-                SectionTitle(stringResource(R.string.split_tunnel_title))
-                SettingsGroup {
+                HtmlLinkText(stringResource(R.string.settings_per_app_russian_notice), Modifier.padding(12.dp))
+                SettingsGroup(Modifier.padding(top = 16.dp)) {
                     SwitchRow(
                         text = stringResource(R.string.split_tunnel_enable),
                         linkText = stringResource(R.string.split_tunnel_enable_link),

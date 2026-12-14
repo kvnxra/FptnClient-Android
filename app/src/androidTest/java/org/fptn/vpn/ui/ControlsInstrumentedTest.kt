@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,16 +28,12 @@ import org.fptn.vpn.ui.home.ConnectionControl
 import org.fptn.vpn.ui.home.VpnSwitchDialog
 import org.fptn.vpn.ui.theme.FptnTheme
 import org.junit.Assert.assertEquals
-import org.junit.Rule
 import org.junit.Test
 
-class ControlsInstrumentedTest {
-    @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
-
+class ControlsInstrumentedTest : ComposeUiTest() {
     private fun show(content: @Composable () -> Unit) {
         compose.runOnIdle {
-            compose.activity.setContent { FptnTheme { Column { content() } } }
+            activity.setContent { FptnTheme { Column { content() } } }
         }
     }
 
@@ -48,14 +43,28 @@ class ControlsInstrumentedTest {
         show {
             var checked by remember { mutableStateOf(false) }
             SettingsGroup {
-                SwitchRow("Switch", checked, { calls++; checked = it })
-                CheckRow("Checkbox", checked) { calls++; checked = it }
+                SwitchRow("Switch", checked, {
+                    calls++
+                    checked = it
+                })
+                CheckRow("Checkbox", checked) {
+                    calls++
+                    checked = it
+                }
                 RadioRow("Radio", true, { calls++ })
                 SwitchRow("Locked", false, { calls++ }, enabled = false)
             }
         }
-        compose.onNodeWithText("Switch").assertIsOff().performClick().assertIsOn()
-        compose.onNodeWithText("Checkbox").assertIsOn().performClick().assertIsOff()
+        compose
+            .onNodeWithText("Switch")
+            .assertIsOff()
+            .performClick()
+            .assertIsOn()
+        compose
+            .onNodeWithText("Checkbox")
+            .assertIsOn()
+            .performClick()
+            .assertIsOff()
         compose.onNodeWithText("Radio").assertIsSelected().performClick()
         compose.onNodeWithText("Locked").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(3, calls) }
@@ -88,7 +97,7 @@ class ControlsInstrumentedTest {
         for (next in ConnectionState.entries) {
             compose.runOnIdle { state = next }
             val action = if (next.isActiveState) R.string.disconnect_vpn else R.string.connect_vpn
-            compose.onNodeWithContentDescription(compose.activity.getString(action)).performClick()
+            compose.onNodeWithContentDescription(activity.getString(action)).performClick()
         }
         compose.runOnIdle { assertEquals(ConnectionState.entries.toList(), clicks) }
     }
@@ -97,8 +106,8 @@ class ControlsInstrumentedTest {
     fun switchVpnRequiresExplicitConfirmation() {
         val events = mutableListOf<String>()
         show { VpnSwitchDialog({ events.add("confirm") }, { events.add("cancel") }) }
-        compose.onNodeWithText(compose.activity.getString(R.string.cancel_button)).performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.vpn_switch_button)).performClick()
+        compose.onNodeWithText(activity.getString(R.string.cancel_button)).performClick()
+        compose.onNodeWithText(activity.getString(R.string.vpn_switch_button)).performClick()
         compose.runOnIdle { assertEquals(listOf("cancel", "confirm"), events) }
     }
 }

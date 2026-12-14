@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,14 +26,10 @@ import org.fptn.vpn.ui.home.HomeDashboard
 import org.fptn.vpn.ui.home.TrafficCard
 import org.fptn.vpn.ui.theme.FptnTheme
 import org.junit.Assert.assertEquals
-import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
-class DashboardInstrumentedTest {
-    @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
-
+class DashboardInstrumentedTest : ComposeUiTest() {
     private fun capture(name: String) {
         if (InstrumentationRegistry.getArguments().getString("screenshots") != "true") return
         compose.waitForIdle()
@@ -88,7 +83,7 @@ class DashboardInstrumentedTest {
                 ConnectionState.BLOCKED to R.string.kill_switch_blocked,
             )
         compose.runOnIdle {
-            compose.activity.setContent {
+            activity.setContent {
                 FptnTheme {
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {
@@ -116,13 +111,13 @@ class DashboardInstrumentedTest {
         }
         compose.onNodeWithContentDescription("DE").assertIsDisplayed()
         compose.onNodeWithText("DE-1").performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.server_unreachable)).assertIsDisplayed()
+        compose.onNodeWithText(activity.getString(R.string.server_unreachable)).assertIsDisplayed()
         capture("picker")
         compose.onNodeWithText("NL-2").performClick()
         compose.runOnIdle { assertEquals(2, selected.id) }
         for ((next, label) in labels) {
             compose.runOnIdle { state = next }
-            compose.onNodeWithText(compose.activity.getString(label)).assertIsDisplayed()
+            compose.onNodeWithText(activity.getString(label)).assertIsDisplayed()
             if (next.isActiveState && next != ConnectionState.CONNECTED) {
                 compose.onNodeWithText("NL-2").assertIsNotEnabled()
             }

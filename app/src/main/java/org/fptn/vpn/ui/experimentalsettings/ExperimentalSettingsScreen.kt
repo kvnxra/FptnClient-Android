@@ -205,8 +205,7 @@ fun ExperimentalSettingsScreen(
                 .padding(16.dp),
         ) {
             PageHeader(stringResource(R.string.experimental_features_label))
-            SectionTitle(stringResource(R.string.orientation_settings_title))
-            SettingsGroup {
+            SettingsGroup(Modifier.padding(top = 12.dp)) {
                 SwitchRow(
                     text = stringResource(R.string.allow_landscape_label),
                     checked = allowLandscape,
@@ -221,10 +220,17 @@ fun ExperimentalSettingsScreen(
                             }
                     },
                 )
+                SwitchRow(
+                    text = stringResource(R.string.show_traffic_chart_label),
+                    checked = showTrafficChart,
+                    onCheckedChange = {
+                        showTrafficChart = it
+                        SharedPrefUtils.saveShowTrafficChart(context, it)
+                    },
+                )
             }
 
-            SectionTitle(stringResource(R.string.ad_block_title))
-            SettingsGroup {
+            SettingsGroup(Modifier.padding(top = 24.dp)) {
                 SwitchRow(
                     description = stringResource(R.string.ad_block_description),
                     text = stringResource(R.string.ad_block_enable),
@@ -234,10 +240,6 @@ fun ExperimentalSettingsScreen(
                         SharedPrefUtils.saveAdBlockEnabled(context, it)
                     },
                 )
-            }
-
-            SectionTitle(stringResource(R.string.domain_blacklist_title))
-            SettingsGroup {
                 SwitchRow(
                     description = stringResource(R.string.domain_blacklist_description),
                     text = stringResource(R.string.domain_blacklist_enable),
@@ -249,12 +251,7 @@ fun ExperimentalSettingsScreen(
                         SharedPrefUtils.saveDomainBlacklistEnabled(context, it)
                     },
                 )
-            }
-
-            SectionTitle(stringResource(R.string.custom_dns_title))
-            SettingsGroup {
                 SwitchRow(
-                    description = stringResource(R.string.custom_dns_description),
                     text = stringResource(R.string.custom_dns_enable),
                     checked = customDnsEnabled,
                     onCheckedChange = {
@@ -310,20 +307,7 @@ fun ExperimentalSettingsScreen(
                 )
             }
 
-            SectionTitle(stringResource(R.string.home_screen_settings_title))
-            SettingsGroup {
-                SwitchRow(
-                    text = stringResource(R.string.show_traffic_chart_label),
-                    checked = showTrafficChart,
-                    onCheckedChange = {
-                        showTrafficChart = it
-                        SharedPrefUtils.saveShowTrafficChart(context, it)
-                    },
-                )
-            }
-
-            SectionTitle(stringResource(R.string.connect_failed_help_settings_title))
-            SettingsGroup {
+            SettingsGroup(Modifier.padding(top = 24.dp)) {
                 SwitchRow(
                     description = stringResource(R.string.connect_failed_help_settings_description),
                     text = stringResource(R.string.connect_failed_help_enable),
@@ -335,8 +319,7 @@ fun ExperimentalSettingsScreen(
                 )
             }
 
-            SectionTitle(stringResource(R.string.auto_fallback_title))
-            SettingsGroup {
+            SettingsGroup(Modifier.padding(top = 24.dp)) {
                 SwitchRow(
                     text = stringResource(R.string.auto_fallback_enable),
                     checked = autoFallbackEnabled,

@@ -4,6 +4,7 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -23,12 +24,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,7 +91,7 @@ internal fun Modifier.mirrorForRtl(): Modifier =
 @Composable
 fun SectionTitle(text: String) {
     Text(
-        text,
+        text.removeSuffix(":"),
         modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() },
         color = MaterialTheme.colorScheme.primary,
         style = MaterialTheme.typography.titleSmall,
@@ -336,12 +339,22 @@ fun AppDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = title,
-        text = text,
+        // The M3 dialog body is weighted and needs a bounded parent. Scroll inside
+        // that slot, including long titles so the actions stay reachable.
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                if (title != null) {
+                    Box(Modifier.padding(bottom = 16.dp).semantics { heading() }) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                            ProvideTextStyle(MaterialTheme.typography.headlineSmall, title)
+                        }
+                    }
+                }
+                text()
+            }
+        },
         confirmButton = confirmButton,
         dismissButton = dismissButton,
         shape = RoundedCornerShape(28.dp),
-        // Scroll the actions with the body when the keyboard or large text leaves little room.
-        modifier = Modifier.verticalScroll(rememberScrollState()),
     )
 }

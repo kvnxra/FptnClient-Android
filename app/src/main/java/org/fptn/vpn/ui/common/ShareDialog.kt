@@ -4,9 +4,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,21 +30,21 @@ fun ShareDialog(onDismiss: () -> Unit) {
 
     AppDialog(
         onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.menu_share)) },
         text = {
             Column {
                 Image(
                     bitmap = qrBitmap.asImageBitmap(),
                     contentDescription = stringResource(R.string.play_market_link),
-                    modifier = Modifier.size(300.dp),
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 )
                 HtmlLinkText(
                     html = stringResource(R.string.info_message_html),
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(top = 12.dp),
                 )
-                Text(stringResource(R.string.menu_share))
             }
         },
         confirmButton = {
@@ -80,11 +80,9 @@ private fun generateQrCode(
     height: Int,
 ): Bitmap {
     val bitMatrix: BitMatrix = MultiFormatWriter().encode(text, BarcodeFormat.QR_CODE, width, height)
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    for (x in 0 until width) {
-        for (y in 0 until height) {
-            bitmap.setPixel(x, y, if (bitMatrix.get(x, y)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
+    val pixels =
+        IntArray(width * height) { index ->
+            if (bitMatrix[index % width, index / width]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
         }
-    }
-    return bitmap
+    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
 }

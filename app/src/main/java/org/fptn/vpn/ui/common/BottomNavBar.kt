@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.theme.LocalAppearance
 
@@ -121,7 +124,19 @@ fun BottomNavBar(
                 },
                 label =
                     if (showAll || selected) {
-                        { Text(title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center) }
+                        {
+                            BasicText(
+                                text = title,
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                                style =
+                                    MaterialTheme.typography.labelMedium.copy(
+                                        color = LocalContentColor.current,
+                                        textAlign = TextAlign.Center,
+                                    ),
+                                maxLines = 1,
+                                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 12.sp),
+                            )
+                        }
                     } else {
                         null
                     },
