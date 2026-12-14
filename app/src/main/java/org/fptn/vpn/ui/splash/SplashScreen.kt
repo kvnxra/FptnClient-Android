@@ -1,10 +1,11 @@
 package org.fptn.vpn.ui.splash
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,7 +25,6 @@ import org.fptn.vpn.R
 import org.fptn.vpn.database.AppDatabase
 import org.fptn.vpn.services.snichecker.SniCheckerService
 import org.fptn.vpn.services.snichecker.SniCheckerServiceState
-import org.fptn.vpn.ui.theme.Primary
 
 /**
  * Compose replacement for the old `SplashActivity`.
@@ -64,13 +64,14 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Primary),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center,
     ) {
-        Image(
+        Icon(
             painter = painterResource(R.drawable.ic_logo),
             contentDescription = null,
             modifier = Modifier.size(160.dp),
+            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }

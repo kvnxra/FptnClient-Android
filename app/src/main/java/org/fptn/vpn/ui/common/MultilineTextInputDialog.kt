@@ -1,6 +1,7 @@
 package org.fptn.vpn.ui.common
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -12,7 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import org.fptn.vpn.R
+import org.fptn.vpn.ui.common.AppDialog
 
 /**
  * The multi-line "edit a domain list" dialog shape shared by the split-tunnel and domain
@@ -29,11 +32,12 @@ fun MultilineTextInputDialog(
     onDismiss: () -> Unit,
 ) {
     var text by remember { mutableStateOf(initialText) }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             OutlinedTextField(
+                shape = RoundedCornerShape(16.dp),
                 value = text,
                 onValueChange = { text = it },
                 placeholder = { Text(hint) },

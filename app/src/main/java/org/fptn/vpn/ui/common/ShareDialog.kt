@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,25 +20,21 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.common.BitMatrix
 import org.fptn.vpn.R
+import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.utils.startIfResolvable
 
-/**
- * Compose port of `CustomBottomNavigationListener.createShareDialog()`: a QR code for
- * [R.string.play_market_link] plus the HTML info message, "share via message" /
- * "close" actions.
- */
 @Composable
 fun ShareDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val qrBitmap = remember { generateQrCode(context.getString(R.string.play_market_link), 500, 500) }
 
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         text = {
             Column {
                 Image(
                     bitmap = qrBitmap.asImageBitmap(),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.play_market_link),
                     modifier = Modifier.size(300.dp),
                 )
                 HtmlLinkText(

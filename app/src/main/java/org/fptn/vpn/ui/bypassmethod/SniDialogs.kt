@@ -1,15 +1,12 @@
 package org.fptn.vpn.ui.bypassmethod
 
 import android.content.Context
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
@@ -20,18 +17,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.elvishew.xlog.XLog
-import org.fptn.vpn.R
-import org.fptn.vpn.database.entity.ServerEntity
-import org.fptn.vpn.ui.common.ServerDropdown
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.util.Locale
+import org.fptn.vpn.R
+import org.fptn.vpn.database.entity.ServerEntity
+import org.fptn.vpn.ui.common.AppDialog
+import org.fptn.vpn.ui.common.CheckRow
+import org.fptn.vpn.ui.common.ServerDropdown
+import org.fptn.vpn.ui.common.SettingsGroup
 
 private const val TAG = "SniDialogs"
 private const val MIN_SNI_SUGGESTION_LENGTH = 3
@@ -51,21 +50,16 @@ fun AutoSelectSniDialog(
     var selected by remember(servers) { mutableStateOf(servers.firstOrNull() ?: ServerEntity.AUTO) }
     var resetChecked by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onCancel,
         text = {
             Column {
                 Text(stringResource(R.string.select_server_for_autoselect), modifier = Modifier.padding(bottom = 16.dp))
                 ServerDropdown(servers = servers, selected = selected, onSelect = { selected = it })
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp)
-                        .clickable { resetChecked = !resetChecked },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = resetChecked, onCheckedChange = { resetChecked = it })
-                    Text(stringResource(R.string.reset_checked_previously_checkbox_label))
+                SettingsGroup(Modifier.padding(top = 16.dp)) {
+                    CheckRow(stringResource(R.string.reset_checked_previously_checkbox_label), resetChecked) {
+                        resetChecked = it
+                    }
                 }
             }
         },
@@ -100,11 +94,12 @@ fun EditSniDialog(
         }
     }
 
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         text = {
             Box {
                 OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                     value = text,
                     onValueChange = {
                         text = it
