@@ -150,7 +150,7 @@ https://play.google.com/store/apps/details?id=org.fptn.vpn
     <string name="background_setup_battery_title">مصرف باتری</string>
     <string name="background_setup_battery_desc">روی «بدون محدودیت» تنظیم کنید</string>
     <string name="background_setup_pin_title">قفل کردن برنامه در «امنیت»</string>
-    <string name="background_setup_pin_desc">امنیت ← شتاب‌دهنده ← ⚙ ← برنامه‌های قفل‌شده</string>
+    <string name="background_setup_pin_desc">امنیت / شتاب‌دهنده / تنظیمات / برنامه‌های قفل‌شده</string>
     <string name="background_setup_done">ادامه</string>
     <string name="background_setup_later">بعداً</string>
 
@@ -166,7 +166,7 @@ https://play.google.com/store/apps/details?id=org.fptn.vpn
 
 
 
-    <string name="sponsors_text">با تشکر از حامیان ما ❤️</string>
+    <string name="sponsors_text">با تشکر از حامیان ما</string>
     <string name="experimental_features_label">تنظیمات اضافی</string>
     <string name="experimental_features_info">تنظیم دقیق رفتار اتصال با تنظیمات اضافی.</string>
     <string name="reconnect_on_change">اتصال مجدد در صورت تغییر:</string>

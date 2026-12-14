@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance">Оформление</string>
+    <string name="appearance_theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_amoled">Чёрная AMOLED</string>
+    <string name="dynamic_colors">Динамические цвета</string>
+    <string name="dynamic_colors_info">Использовать цвета обоев на Android 12 и новее.</string>
+    <string name="floating_navigation">Плавающая панель навигации</string>
+    <string name="expressive_motion">Анимация кнопки подключения</string>
+    <string name="account">Аккаунт</string>
+    <string name="connection_settings">Подключение</string>
+    <string name="about_fptn">О FPTN</string>
+    <string name="connect_vpn">Подключить VPN</string>
+    <string name="disconnect_vpn">Отключить VPN</string>
+    <string name="server_ping">%1$d мс</string>
+    <string name="server_unreachable">Недоступен</string>
+    <string name="server_censured">Сервер с ограничениями</string>
+    <string name="found_sni">Найден SNI: %1$s</string>
+</resources>

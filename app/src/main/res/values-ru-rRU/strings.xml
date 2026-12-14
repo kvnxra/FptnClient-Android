@@ -150,7 +150,7 @@ https://play.google.com/store/apps/details?id=org.fptn.vpn
     <string name="background_setup_battery_title">Экономия батареи</string>
     <string name="background_setup_battery_desc">Нужно выставить «Без ограничений»</string>
     <string name="background_setup_pin_title">Закрепить в «Безопасности»</string>
-    <string name="background_setup_pin_desc">Безопасность → Ускорение → ⚙ → Закрепление приложений</string>
+    <string name="background_setup_pin_desc">Безопасность / Ускорение / Настройки / Закрепление приложений</string>
     <string name="background_setup_done">Продолжить</string>
     <string name="background_setup_later">Позже</string>
 
@@ -165,7 +165,7 @@ https://play.google.com/store/apps/details?id=org.fptn.vpn
     <string name="permission_warning_text">Для стабильной работы приложения предоставьте все разрешения на экране настроек</string>
 
 
-    <string name="sponsors_text">Спасибо нашим спонсорам ❤️</string>
+    <string name="sponsors_text">Спасибо нашим спонсорам</string>
     <string name="experimental_features_label">Дополнительные настройки</string>
     <string name="experimental_features_info">Тонкая настройка поведения подключения.</string>
     <string name="reconnect_on_change">Переподключение при изменении:</string>

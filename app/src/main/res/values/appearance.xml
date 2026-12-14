@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_amoled">AMOLED black</string>
+    <string name="dynamic_colors">Dynamic colors</string>
+    <string name="dynamic_colors_info">Use your wallpaper colors on Android 12 and later.</string>
+    <string name="floating_navigation">Floating navigation bar</string>
+    <string name="expressive_motion">Animate the connection button</string>
+    <string name="account">Account</string>
+    <string name="connection_settings">Connection</string>
+    <string name="about_fptn">About FPTN</string>
+    <string name="connect_vpn">Connect VPN</string>
+    <string name="disconnect_vpn">Disconnect VPN</string>
+    <string name="server_ping">%1$d ms</string>
+    <string name="server_unreachable">Unreachable</string>
+    <string name="server_censured">Restricted server</string>
+    <string name="found_sni">Found SNI: %1$s</string>
+</resources>
