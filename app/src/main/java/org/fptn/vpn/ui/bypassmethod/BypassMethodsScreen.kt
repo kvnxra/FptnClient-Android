@@ -5,27 +5,17 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,20 +27,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.elvishew.xlog.XLog
 import com.google.common.util.concurrent.FutureCallback
@@ -60,26 +46,24 @@ import org.fptn.vpn.database.entity.ServerEntity
 import org.fptn.vpn.enums.BypassCensorshipMethod
 import org.fptn.vpn.enums.ConnectionStrategy
 import org.fptn.vpn.enums.SniSpoofingMode
+import org.fptn.vpn.exception.PVNClientException
 import org.fptn.vpn.services.snichecker.SniCheckerService
 import org.fptn.vpn.services.snichecker.SniCheckerServiceState
 import org.fptn.vpn.services.tile.FptnTileService
+import org.fptn.vpn.ui.common.ActionRow
 import org.fptn.vpn.ui.common.BottomNavBar
-import org.fptn.vpn.ui.common.LegacySpinner
+import org.fptn.vpn.ui.common.ChoiceRow
+import org.fptn.vpn.ui.common.RadioRow
+import org.fptn.vpn.ui.common.ScreenTitle
+import org.fptn.vpn.ui.common.SectionTitle
+import org.fptn.vpn.ui.common.SettingsGroup
 import org.fptn.vpn.ui.common.ShareDialog
-import org.fptn.vpn.ui.common.legacyDrawableBackground
-import org.fptn.vpn.ui.theme.Gray
-import org.fptn.vpn.ui.theme.Primary
-import org.fptn.vpn.ui.theme.White
-import org.fptn.vpn.exception.PVNClientException
+import org.fptn.vpn.ui.common.SupportingText
+import org.fptn.vpn.ui.common.TonalCard
+import org.fptn.vpn.ui.common.displayServerInfo
 
 private const val TAG = "BypassMethodsScreen"
 
-/**
- * Compose port of the legacy `BypassMethodsActivity` / `settings_bypass_methods_layout.xml`.
- * Reuses [BypassMethodsViewModel] unchanged, including its `SniCheckerService` binding
- * contract; the bind/unbind timing (on start/stop, not just once) is reproduced with a
- * [LifecycleEventObserver] instead of `onStart`/`onStop` overrides.
- */
 @Composable
 fun BypassMethodsScreen(
     onNavigateHome: () -> Unit,
@@ -114,7 +98,7 @@ fun BypassMethodsScreen(
 
     LaunchedEffect(foundedSni) {
         foundedSni?.let { sni ->
-            Toast.makeText(context, "Found SNI: $sni", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.found_sni, sni), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -217,247 +201,97 @@ fun BypassMethodsScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .legacyDrawableBackground(R.drawable.application_background)
-            // Excludes the bottom side deliberately: BottomNavBar consumes the navigation-bar
-            // inset itself so its background reaches the real screen edge instead of floating
-            // above it with the screen background showing through underneath (see
-            // BottomNavBar's window insets listener).
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(bottom = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_logo_24),
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(top = 30.dp)
-                    .size(80.dp),
-            )
-            Text(
-                text = stringResource(R.string.bypass_methods_title),
-                color = White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 10.dp),
-            )
-
-            // Connection strategy card
-            BypassCard {
-                CardHeader(stringResource(R.string.connection_strategy_title))
-                LegacySpinner(
-                    items = ConnectionStrategy.entries,
-                    selected = connectionStrategy,
-                    label = { connectionStrategyLabel(it) },
-                    onSelect = {
-                        XLog.tag(TAG).i("Connection strategy selected [strategy=%s]", it)
-                        viewModel.setConnectionStrategy(it)
-                    },
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    enabled = !sniCheckingActive,
-                )
-            }
-
-            // Bypass method card
-            BypassCard {
-                CardHeader(stringResource(R.string.bypass_methods_title))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 8.dp, end = 12.dp)
-                        .selectableGroup(),
-                ) {
-                    BypassMethodRadioRow(
-                        label = stringResource(R.string.tls_handshake_obfuscation_radio_button_label),
-                        selected = bypassMethod == BypassCensorshipMethod.TLS_OBFUSCATION,
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState).padding(16.dp)) {
+            ScreenTitle(stringResource(R.string.bypass_methods_title))
+            SectionTitle(stringResource(R.string.connection_strategy_title))
+            SettingsGroup(Modifier.selectableGroup()) {
+                ConnectionStrategy.entries.forEach { strategy ->
+                    RadioRow(
+                        label = connectionStrategyLabel(strategy),
+                        selected = connectionStrategy == strategy,
                         onSelect = {
-                            XLog.tag(TAG).i("Bypass method selected [method=TLS_OBFUSCATION]")
-                            viewModel.setBypassMethod(BypassCensorshipMethod.TLS_OBFUSCATION)
-                        },
-                        enabled = !sniCheckingActive,
-                    )
-                    BypassMethodRadioRow(
-                        label = stringResource(R.string.sni_reality_radio_button_label),
-                        selected = bypassMethod == BypassCensorshipMethod.SNI_REALITY,
-                        onSelect = {
-                            XLog.tag(TAG).i("Bypass method selected [method=SNI_REALITY]")
-                            viewModel.setBypassMethod(BypassCensorshipMethod.SNI_REALITY)
+                            XLog.tag(TAG).i("Connection strategy selected [strategy=%s]", strategy)
+                            viewModel.setConnectionStrategy(strategy)
                         },
                         enabled = !sniCheckingActive,
                     )
                 }
-                if (showSniSection) {
-                    LegacySpinner(
+            }
+
+            SectionTitle(stringResource(R.string.bypass_methods_title))
+            SettingsGroup(Modifier.selectableGroup()) {
+                RadioRow(
+                    label = stringResource(R.string.tls_handshake_obfuscation_radio_button_label),
+                    selected = bypassMethod == BypassCensorshipMethod.TLS_OBFUSCATION,
+                    onSelect = {
+                        XLog.tag(TAG).i("Bypass method selected [method=TLS_OBFUSCATION]")
+                        viewModel.setBypassMethod(BypassCensorshipMethod.TLS_OBFUSCATION)
+                    },
+                    enabled = !sniCheckingActive,
+                )
+                RadioRow(
+                    label = stringResource(R.string.sni_reality_radio_button_label),
+                    selected = bypassMethod == BypassCensorshipMethod.SNI_REALITY,
+                    onSelect = {
+                        XLog.tag(TAG).i("Bypass method selected [method=SNI_REALITY]")
+                        viewModel.setBypassMethod(BypassCensorshipMethod.SNI_REALITY)
+                    },
+                    enabled = !sniCheckingActive,
+                )
+            }
+            if (showSniSection) {
+                SettingsGroup(Modifier.padding(top = 24.dp)) {
+                    ChoiceRow(
+                        title = stringResource(R.string.sni_reality_radio_button_label),
                         items = SniSpoofingMode.entries,
                         selected = sniSpoofingMode,
                         label = { sniSpoofingModeLabel(it) },
                         onSelect = { viewModel.setSniSpoofingMode(it) },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         enabled = !sniCheckingActive,
                     )
-                }
-            }
-
-            if (showSniSection) {
-                // SNI settings card
-                BypassCard {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(enabled = !sniCheckingActive) { showEditSniDialog = true },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_baseline_your_servers_24),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp)
-                                .size(32.dp),
-                        )
-                        Text(text = stringResource(R.string.your_current_sni), color = White)
-                        Text(
-                            text = currentSni,
-                            color = White,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 12.dp),
-                        )
-                        Icon(
-                            painter = painterResource(R.drawable.ic_outline_arrow_forward_ios_16),
-                            contentDescription = null,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.sni_text_description),
-                        color = Gray,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(start = 10.dp, top = 4.dp, end = 10.dp, bottom = 5.dp),
+                    ActionRow(
+                        title = stringResource(R.string.your_current_sni),
+                        icon = R.drawable.ic_baseline_your_servers_24,
+                        description = currentSni,
+                        enabled = !sniCheckingActive,
+                        onClick = { showEditSniDialog = true },
                     )
                 }
-
-                // SNI autoscan card
-                BypassCard(
+                SupportingText(stringResource(R.string.sni_text_description), Modifier.padding(16.dp))
+                TonalCard(
                     modifier = Modifier.onGloballyPositioned { coordinates ->
                         autoScanCardOffsetPx = coordinates.positionInParent().y.toInt()
                     },
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 14.dp, top = 10.dp, end = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_sql_server_24),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(28.dp),
-                        )
-                        Text(text = stringResource(R.string.auto_sni_label), color = White)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.loaded_sni_label),
-                            color = White,
-                            modifier = Modifier.padding(end = 5.dp),
-                        )
-                        Text(text = sniCount.toString(), color = White)
-                    }
-
-                    if (serviceState == SniCheckerServiceState.ACTIVE) {
-                        Column(modifier = Modifier.padding(8.dp)) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 6.dp),
-                            ) {
-                                Text(text = stringResource(R.string.server_label), color = White)
-                                Text(
-                                    text = selectedCheckingServer.serverInfo,
-                                    color = White,
-                                    modifier = Modifier.weight(1f),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                )
-                            }
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 6.dp),
-                            ) {
-                                Text(text = stringResource(R.string.checking_current_sni), color = White)
-                                Text(
-                                    text = currentCheckingSni,
-                                    color = White,
-                                    modifier = Modifier.weight(1f),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                )
-                            }
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                LinearProgressIndicator(
-                                    progress = {
-                                        if (currentProgress.second > 0) {
-                                            currentProgress.first.toFloat() / currentProgress.second.toFloat()
-                                        } else {
-                                            0f
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(end = 12.dp),
-                                )
-                                Text(
-                                    text = "${currentProgress.first}/${currentProgress.second}",
-                                    color = White,
-                                )
-                            }
-                        }
-                    }
-
-                    val toggleChecked = serviceState == SniCheckerServiceState.ACTIVE
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp)
-                            .legacyDrawableBackground(if (toggleChecked) R.drawable.round_back_secondary_100 else R.drawable.round_back_secondary_cancel_100)
-                            .then(
-                                if (sniCount > 0 || toggleChecked) {
-                                    Modifier.clickable { onAutoSelectClicked() }
+                    Text(stringResource(R.string.auto_sni_label), style = MaterialTheme.typography.titleMedium)
+                    SupportingText("${stringResource(R.string.loaded_sni_label)} $sniCount")
+                    if (sniCheckingActive) {
+                        SupportingText(stringResource(R.string.server_label))
+                        Text(selectedCheckingServer.serverInfo.displayServerInfo())
+                        SupportingText(stringResource(R.string.checking_current_sni))
+                        Text(currentCheckingSni)
+                        LinearProgressIndicator(
+                            progress = {
+                                if (currentProgress.second > 0) {
+                                    currentProgress.first.toFloat() / currentProgress.second.toFloat()
                                 } else {
-                                    Modifier
-                                },
-                            )
-                            .padding(8.dp),
+                                    0f
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text("${currentProgress.first}/${currentProgress.second}")
+                    }
+                    Button(
+                        onClick = ::onAutoSelectClicked,
+                        enabled = sniCount > 0 || sniCheckingActive,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) {
                         Text(
-                            text = if (toggleChecked) {
-                                stringResource(R.string.stop_sni_checking_button_label)
-                            } else {
-                                stringResource(R.string.auto_select_sni)
-                            },
-                            color = if (toggleChecked) White else Primary,
-                            fontSize = 16.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.Center),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            stringResource(
+                                if (sniCheckingActive) R.string.stop_sni_checking_button_label else R.string.auto_select_sni,
+                            ),
                         )
                     }
                 }
@@ -509,46 +343,6 @@ fun BypassMethodsScreen(
 
     if (showShareDialog) {
         ShareDialog(onDismiss = { showShareDialog = false })
-    }
-}
-
-@Composable
-private fun BypassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-            .legacyDrawableBackground(R.drawable.round_settings_back_white10_20)
-            .padding(10.dp),
-        content = { content() },
-    )
-}
-
-@Composable
-private fun CardHeader(title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            painter = painterResource(R.drawable.ic_logo_24),
-            contentDescription = null,
-            modifier = Modifier
-                .padding(start = 4.dp, end = 12.dp)
-                .size(32.dp),
-        )
-        Text(text = title, color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun BypassMethodRadioRow(label: String, selected: Boolean, onSelect: () -> Unit, enabled: Boolean = true) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, enabled = enabled, onClick = onSelect)
-            .padding(top = 1.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = onSelect, enabled = enabled)
-        Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = White)
     }
 }
 
