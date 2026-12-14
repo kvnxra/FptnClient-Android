@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -147,6 +148,7 @@ fun SettingsRow(
     selected: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val largeText = LocalDensity.current.fontScale >= 1.5f
     val palette = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(8.dp),
@@ -158,9 +160,9 @@ fun SettingsRow(
                 .fillMaxWidth()
                 .heightIn(
                     min = if (hasValue) 72.dp else 56.dp,
-                ).padding(horizontal = 16.dp, vertical = 10.dp),
+                ).padding(horizontal = if (largeText) 10.dp else 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (largeText) 8.dp else 12.dp),
         ) {
             leading?.invoke()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
