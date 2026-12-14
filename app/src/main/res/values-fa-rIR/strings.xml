@@ -236,28 +236,28 @@ https://play.google.com/store/apps/details?id=org.fptn.vpn
     <string name="bypass_methods_title">روش‌های دور زدن محدودیت‌ها</string>
     <string name="bypass_methods_info">پیکربندی روش‌های دور زدن فیلترینگ</string>
 
-    <string name="sni">جایگزینی دامنه (پیش‌فرض)</string>
+    <string name="sni">پیش‌فرض</string>
     <string name="sni_radio_button_label">جعل پیشرفتهٔ دامنه</string>
     <string name="tls_handshake_obfuscation_radio_button_label">مخفی‌سازی ترافیک (Obfuscation)</string>
     <string name="sni_reality_radio_button_label">جعل پیشرفتهٔ دامنه (SNI + REALITY)</string>
 
-    <string name="sni_reality_radio_button_label_chrome_149">(Chrome 149) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_chrome_148">(Chrome 148) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_chrome_147">(Chrome 147) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_chrome_146">(Chrome 146) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_chrome_145">(Chrome 145) جعل پیشرفتهٔ دامنه</string>
+    <string name="sni_reality_radio_button_label_chrome_149">Chrome 149</string>
+    <string name="sni_reality_radio_button_label_chrome_148">Chrome 148</string>
+    <string name="sni_reality_radio_button_label_chrome_147">Chrome 147</string>
+    <string name="sni_reality_radio_button_label_chrome_146">Chrome 146</string>
+    <string name="sni_reality_radio_button_label_chrome_145">Chrome 145</string>
 
-    <string name="sni_reality_radio_button_label_firefox_151">(Firefox 151) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_firefox_150">(Firefox 150) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_firefox_149">(Firefox 149) جعل پیشرفتهٔ دامنه</string>
+    <string name="sni_reality_radio_button_label_firefox_151">Firefox 151</string>
+    <string name="sni_reality_radio_button_label_firefox_150">Firefox 150</string>
+    <string name="sni_reality_radio_button_label_firefox_149">Firefox 149</string>
 
-    <string name="sni_reality_radio_button_label_yandex_26_4">(Yandex 26.4) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_yandex_26_3">(Yandex 26.3) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_yandex_25">Yandex 25) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_yandex_24">Yandex 24) جعل پیشرفتهٔ دامنه</string>
+    <string name="sni_reality_radio_button_label_yandex_26_4">Yandex 26.4</string>
+    <string name="sni_reality_radio_button_label_yandex_26_3">Yandex 26.3</string>
+    <string name="sni_reality_radio_button_label_yandex_25">Yandex 25</string>
+    <string name="sni_reality_radio_button_label_yandex_24">Yandex 24</string>
 
-    <string name="sni_reality_radio_button_label_safari_26_5">(Safari 26.5) جعل پیشرفتهٔ دامنه</string>
-    <string name="sni_reality_radio_button_label_safari_26_4">(Safari 26.4) جعل پیشرفتهٔ دامنه</string>
+    <string name="sni_reality_radio_button_label_safari_26_5">Safari 26.5</string>
+    <string name="sni_reality_radio_button_label_safari_26_4">Safari 26.4</string>
 
     <string name="sni_reality_radio_button_label_additional_info">نیازمند یک دامنهٔ واقعی و فعال است (در غیر این صورت ممکن است خطا رخ دهد)</string>
 

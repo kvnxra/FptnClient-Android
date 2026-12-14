@@ -235,27 +235,27 @@ https://play.google.com/store/apps/details?id=org.fptn.vpn
     <string name="bypass_methods_title">Методы обхода блокировок</string>
     <string name="bypass_methods_info">Настройка методов обхода блокировок</string>
 
-    <string name="sni">Подмена домена (по умолчанию)</string>
+    <string name="sni">По умолчанию</string>
     <string name="sni_radio_button_label">Подмена домена</string>
     <string name="tls_handshake_obfuscation_radio_button_label">Маскировка трафика (обфускация)</string>
     <string name="sni_reality_radio_button_label">Подмена домена (SNI + REALITY)</string>
-    <string name="sni_reality_radio_button_label_chrome_149">Подмена домена (Chrome 149)</string>
-    <string name="sni_reality_radio_button_label_chrome_148">Подмена домена (Chrome 148)</string>
-    <string name="sni_reality_radio_button_label_chrome_147">Подмена домена (Chrome 147)</string>
-    <string name="sni_reality_radio_button_label_chrome_146">Подмена домена (Chrome 146)</string>
-    <string name="sni_reality_radio_button_label_chrome_145">Подмена домена (Chrome 145)</string>
+    <string name="sni_reality_radio_button_label_chrome_149">Chrome 149</string>
+    <string name="sni_reality_radio_button_label_chrome_148">Chrome 148</string>
+    <string name="sni_reality_radio_button_label_chrome_147">Chrome 147</string>
+    <string name="sni_reality_radio_button_label_chrome_146">Chrome 146</string>
+    <string name="sni_reality_radio_button_label_chrome_145">Chrome 145</string>
 
-    <string name="sni_reality_radio_button_label_firefox_151">Подмена домена (Firefox 151)</string>
-    <string name="sni_reality_radio_button_label_firefox_150">Подмена домена (Firefox 150)</string>
-    <string name="sni_reality_radio_button_label_firefox_149">Подмена домена (Firefox 149)</string>
+    <string name="sni_reality_radio_button_label_firefox_151">Firefox 151</string>
+    <string name="sni_reality_radio_button_label_firefox_150">Firefox 150</string>
+    <string name="sni_reality_radio_button_label_firefox_149">Firefox 149</string>
 
-    <string name="sni_reality_radio_button_label_yandex_26_4">Подмена домена (Yandex 26.4)</string>
-    <string name="sni_reality_radio_button_label_yandex_26_3">Подмена домена (Yandex 26.3)</string>
-    <string name="sni_reality_radio_button_label_yandex_25">Подмена домена (Yandex 25)</string>
-    <string name="sni_reality_radio_button_label_yandex_24">Подмена домена (Yandex 24)</string>
+    <string name="sni_reality_radio_button_label_yandex_26_4">Yandex 26.4</string>
+    <string name="sni_reality_radio_button_label_yandex_26_3">Yandex 26.3</string>
+    <string name="sni_reality_radio_button_label_yandex_25">Yandex 25</string>
+    <string name="sni_reality_radio_button_label_yandex_24">Yandex 24</string>
 
-    <string name="sni_reality_radio_button_label_safari_26_5">Подмена домена (Safari 26.5)</string>
-    <string name="sni_reality_radio_button_label_safari_26_4">Подмена домена (Safari 26.4)</string>
+    <string name="sni_reality_radio_button_label_safari_26_5">Safari 26.5</string>
+    <string name="sni_reality_radio_button_label_safari_26_4">Safari 26.4</string>
 
     <string name="sni_reality_radio_button_label_additional_info">Требуется реальный существующий домен (иначе возможны ошибки)</string>
 
