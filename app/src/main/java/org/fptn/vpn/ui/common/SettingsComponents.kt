@@ -62,13 +62,24 @@ fun SectionTitle(text: String) {
 }
 
 @Composable
-fun SupportingText(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+fun SupportingText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text,
+        modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 // Clip the entire group, so even conditional rows get the correct outer corners.
 @Composable
-fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -77,7 +88,10 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScop
 }
 
 @Composable
-fun TonalCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun TonalCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Surface(
         modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -112,7 +126,10 @@ fun SettingsRow(
 }
 
 @Composable
-fun RowIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+fun RowIcon(
+    @DrawableRes icon: Int,
+    modifier: Modifier = Modifier,
+) {
     Icon(painterResource(icon), null, modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
 }
 
@@ -138,7 +155,11 @@ fun ActionRow(
         },
     ) {
         val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-        Text(title, style = MaterialTheme.typography.titleMedium, color = if (enabled) color else color.copy(alpha = 0.38f))
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (enabled) color else color.copy(alpha = 0.38f),
+        )
         description?.let { SupportingText(it) }
     }
 }
@@ -158,11 +179,17 @@ fun SwitchRow(
         modifier = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
         leading = icon?.let { { RowIcon(it) } },
         trailing = {
-            Switch(checked, onCheckedChange = null, enabled = enabled, thumbContent = if (checked) {
-                { Icon(painterResource(R.drawable.ic_check_16), null, Modifier.size(16.dp)) }
-            } else {
-                null
-            })
+            Switch(
+                checked,
+                onCheckedChange = null,
+                enabled = enabled,
+                thumbContent =
+                    if (checked) {
+                        { Icon(painterResource(R.drawable.ic_check_16), null, Modifier.size(16.dp)) }
+                    } else {
+                        null
+                    },
+            )
         },
     ) {
         if (linkText != null && onLinkClick != null) {
@@ -175,7 +202,11 @@ fun SwitchRow(
 }
 
 @Composable
-fun CheckRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun CheckRow(
+    text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
     SettingsRow(
         modifier = Modifier.toggleable(checked, role = Role.Checkbox, onValueChange = onCheckedChange),
         leading = { Checkbox(checked, onCheckedChange = null, modifier = Modifier.size(24.dp)) },

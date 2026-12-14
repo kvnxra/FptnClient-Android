@@ -12,7 +12,11 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 
 @Composable
-fun HtmlLinkText(html: String, modifier: Modifier = Modifier, bold: Boolean = false) {
+fun HtmlLinkText(
+    html: String,
+    modifier: Modifier = Modifier,
+    bold: Boolean = false,
+) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
     Text(
         text = AnnotatedString.fromHtml(html.trim(), linkStyles = TextLinkStyles(style = link)),

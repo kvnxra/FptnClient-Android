@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import org.fptn.vpn.ui.navigation.AppNavHost
@@ -27,7 +27,6 @@ import org.fptn.vpn.ui.theme.FptnTheme
  *   existing `NavController`.
  */
 class MainActivity : ComponentActivity() {
-
     private lateinit var navController: NavHostController
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,7 +66,9 @@ class MainActivity : ComponentActivity() {
          * `PendingIntent`).
          */
         @JvmStatic
-        fun intentForRoute(context: Context, route: String): Intent =
-            Intent(context, MainActivity::class.java).putExtra(EXTRA_ROUTE, route)
+        fun intentForRoute(
+            context: Context,
+            route: String,
+        ): Intent = Intent(context, MainActivity::class.java).putExtra(EXTRA_ROUTE, route)
     }
 }

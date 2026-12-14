@@ -81,12 +81,22 @@ fun ExperimentalSettingsScreen(
     var allowLandscape by remember { mutableStateOf(SharedPrefUtils.getAllowLandscape(context)) }
     var adBlockEnabled by remember { mutableStateOf(SharedPrefUtils.getAdBlockEnabled(context)) }
     var domainBlacklistEnabled by remember { mutableStateOf(SharedPrefUtils.getDomainBlacklistEnabled(context)) }
-    var reconnectOnChangeNetworkType by remember { mutableStateOf(SharedPrefUtils.getReconnectOnChangeNetworkTypeEnabled(context)) }
+    var reconnectOnChangeNetworkType by remember {
+        mutableStateOf(SharedPrefUtils.getReconnectOnChangeNetworkTypeEnabled(context))
+    }
     var reconnectOnChangeIp by remember { mutableStateOf(SharedPrefUtils.getReconnectOnChangeIPEnabled(context)) }
     var attemptsCountProgress by remember { mutableFloatStateOf(initialAttemptsCountProgress(context)) }
-    var delayBetweenProgress by remember { mutableFloatStateOf((SharedPrefUtils.getDelayBetweenReconnect(context) - 1).toFloat()) }
-    var resetServerAfterDisconnect by remember { mutableStateOf(SharedPrefUtils.getResetSelectedServerEnabled(context)) }
-    var resetServerAfterDisconnectOnException by remember { mutableStateOf(SharedPrefUtils.getResetSelectedServerOnExceptionEnabled(context)) }
+    var delayBetweenProgress by remember {
+        mutableFloatStateOf((SharedPrefUtils.getDelayBetweenReconnect(context) - 1).toFloat())
+    }
+    var resetServerAfterDisconnect by remember {
+        mutableStateOf(
+            SharedPrefUtils.getResetSelectedServerEnabled(context),
+        )
+    }
+    var resetServerAfterDisconnectOnException by remember {
+        mutableStateOf(SharedPrefUtils.getResetSelectedServerOnExceptionEnabled(context))
+    }
     var connectFailedHelpEnabled by remember { mutableStateOf(SharedPrefUtils.getConnectFailedHelpEnabled(context)) }
     var autoFallbackEnabled by remember { mutableStateOf(SharedPrefUtils.getAutoFallbackEnabled(context)) }
     var fallbackThresholdProgress by remember { mutableFloatStateOf(initialFallbackThresholdProgress(context)) }
@@ -136,11 +146,12 @@ fun ExperimentalSettingsScreen(
     }
 
     fun requestQuickSettingsTile() {
-        val statusBarManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            context.getSystemService(StatusBarManager::class.java) ?: return
-        } else {
-            TODO("VERSION.SDK_INT < Q")
-        }
+        val statusBarManager =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                context.getSystemService(StatusBarManager::class.java) ?: return
+            } else {
+                TODO("VERSION.SDK_INT < Q")
+            }
         tileButtonEnabled = false
         try {
             val componentName = ComponentName(context, FptnTileService::class.java)
@@ -169,7 +180,10 @@ fun ExperimentalSettingsScreen(
                             tileButtonEnabled = true
                         }
                         else -> {
-                            XLog.tag(TAG).w("Quick settings tile request returned unexpected result [code=%d]", resultCode)
+                            XLog
+                                .tag(
+                                    TAG,
+                                ).w("Quick settings tile request returned unexpected result [code=%d]", resultCode)
                             tileButtonEnabled = true
                         }
                     }
@@ -183,7 +197,13 @@ fun ExperimentalSettingsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
             ScreenTitle(stringResource(R.string.experimental_features_label))
             SectionTitle(stringResource(R.string.orientation_settings_title))
             SettingsGroup {
@@ -193,11 +213,12 @@ fun ExperimentalSettingsScreen(
                     onCheckedChange = {
                         allowLandscape = it
                         SharedPrefUtils.saveAllowLandscape(context, it)
-                        context.findActivity()?.requestedOrientation = if (it) {
-                            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                        } else {
-                            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                        }
+                        context.findActivity()?.requestedOrientation =
+                            if (it) {
+                                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                            } else {
+                                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                            }
                     },
                 )
             }
@@ -261,9 +282,10 @@ fun ExperimentalSettingsScreen(
                         },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
                     )
                 }
             }
@@ -326,7 +348,11 @@ fun ExperimentalSettingsScreen(
                 if (autoFallbackEnabled) {
                     DiscreteSeekBar(
                         label = stringResource(R.string.auto_fallback_threshold_label),
-                        valueText = String.format(stringResource(R.string.auto_fallback_threshold_value), FALLBACK_THRESHOLD_VALUES[fallbackThresholdProgress.toInt()]),
+                        valueText =
+                            String.format(
+                                stringResource(R.string.auto_fallback_threshold_value),
+                                FALLBACK_THRESHOLD_VALUES[fallbackThresholdProgress.toInt()],
+                            ),
                         progress = fallbackThresholdProgress,
                         onProgressChange = {
                             fallbackThresholdProgress = it
@@ -341,11 +367,12 @@ fun ExperimentalSettingsScreen(
                 val attemptsValue = ATTEMPTS_COUNT_VALUES[attemptsCountProgress.toInt()]
                 DiscreteSeekBar(
                     label = stringResource(R.string.attempts_count),
-                    valueText = if (attemptsValue == Int.MAX_VALUE) {
-                        "∞"
-                    } else {
-                        String.format(stringResource(R.string.reconnect_attempts_text), attemptsValue)
-                    },
+                    valueText =
+                        if (attemptsValue == Int.MAX_VALUE) {
+                            "∞"
+                        } else {
+                            String.format(stringResource(R.string.reconnect_attempts_text), attemptsValue)
+                        },
                     progress = attemptsCountProgress,
                     onProgressChange = {
                         attemptsCountProgress = it
@@ -355,7 +382,11 @@ fun ExperimentalSettingsScreen(
                 )
                 DiscreteSeekBar(
                     label = stringResource(R.string.delay_between_attempts),
-                    valueText = String.format(stringResource(R.string.delay_between_attempts_seconds), delayBetweenProgress.toInt() + 1),
+                    valueText =
+                        String.format(
+                            stringResource(R.string.delay_between_attempts_seconds),
+                            delayBetweenProgress.toInt() + 1,
+                        ),
                     progress = delayBetweenProgress,
                     onProgressChange = {
                         delayBetweenProgress = it
@@ -475,7 +506,12 @@ fun ExperimentalSettingsScreen(
 }
 
 @Composable
-internal fun DiscreteSeekBar(label: String, valueText: String, progress: Float, onProgressChange: (Float) -> Unit) {
+internal fun DiscreteSeekBar(
+    label: String,
+    valueText: String,
+    progress: Float,
+    onProgressChange: (Float) -> Unit,
+) {
     SettingsRow {
         Text(label, style = MaterialTheme.typography.bodyLarge)
         Text(valueText, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
@@ -484,10 +520,11 @@ internal fun DiscreteSeekBar(label: String, valueText: String, progress: Float, 
             onValueChange = onProgressChange,
             valueRange = 0f..3f,
             steps = 2,
-            modifier = Modifier.semantics {
-                contentDescription = label
-                stateDescription = valueText
-            },
+            modifier =
+                Modifier.semantics {
+                    contentDescription = label
+                    stateDescription = valueText
+                },
         )
     }
 }

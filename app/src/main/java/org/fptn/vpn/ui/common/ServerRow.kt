@@ -29,25 +29,16 @@ internal fun String.displayServerInfo(): String {
 }
 
 @Composable
-fun ServerRow(server: ServerEntity, modifier: Modifier = Modifier) {
+fun ServerRow(
+    server: ServerEntity,
+    modifier: Modifier = Modifier,
+) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (server.IsAuto()) RowIcon(R.drawable.ic_logo)
         Column(Modifier.weight(1f)) {
             Text(server.serverInfo.displayServerInfo(), style = MaterialTheme.typography.titleMedium)
             if (!server.IsAuto() && server.pingMs != 0L) {
-                val ping = server.pingMs
-                val colors = MaterialTheme.colorScheme
-                val color = when {
-                    ping < 0 || ping >= 300 -> colors.error
-                    ping < 150 -> colors.primary
-                    ping < 200 -> colors.secondary
-                    else -> colors.tertiary
-                }
-                Text(
-                    text = if (ping > 0) stringResource(R.string.server_ping, ping) else stringResource(R.string.server_unreachable),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = color,
-                )
+                ServerPing(server.pingMs)
             }
         }
         if (!server.IsAuto() && server.isCensured) {
@@ -59,4 +50,22 @@ fun ServerRow(server: ServerEntity, modifier: Modifier = Modifier) {
             )
         }
     }
+}
+
+
+@Composable
+private fun ServerPing(ping: Long) {
+    val colors = MaterialTheme.colorScheme
+    val color = when {
+        ping < 0 || ping >= 300 -> colors.error
+        ping < 150 -> colors.primary
+        ping < 200 -> colors.secondary
+        else -> colors.tertiary
+    }
+    val text = if (ping > 0) {
+        stringResource(R.string.server_ping, ping)
+    } else {
+        stringResource(R.string.server_unreachable)
+    }
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
 }

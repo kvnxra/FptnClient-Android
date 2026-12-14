@@ -85,14 +85,15 @@ fun PerAppVpnModeScreen(
         viewModel.loadInstalledApps(context.packageManager)
     }
 
-    val displayApps = remember(apps, mode, searchQuery, toggleVersion) {
-        apps
-            .filter { searchQuery.isEmpty() || it.label.contains(searchQuery, ignoreCase = true) }
-            .sortedWith(
-                compareByDescending<AppInfo> { isActive(it, mode) }
-                    .thenBy { it.label.lowercase() },
-            )
-    }
+    val displayApps =
+        remember(apps, mode, searchQuery, toggleVersion) {
+            apps
+                .filter { searchQuery.isEmpty() || it.label.contains(searchQuery, ignoreCase = true) }
+                .sortedWith(
+                    compareByDescending<AppInfo> { isActive(it, mode) }
+                        .thenBy { it.label.lowercase() },
+                )
+        }
 
     fun onToggle(app: AppInfo) {
         when (mode) {
@@ -212,32 +213,42 @@ fun PerAppVpnModeScreen(
     }
 }
 
-private fun isActive(app: AppInfo, mode: PerAppVpnMode): Boolean = when {
-    app.isForcedExcluded -> true
-    mode == PerAppVpnMode.ONLY_ALLOWED -> app.isAllowed
-    mode == PerAppVpnMode.EXCEPT_DISALLOWED -> app.isDisallowed
-    else -> false
-}
-
-@Composable
-private fun AppRow(app: AppInfo, mode: PerAppVpnMode, onToggle: () -> Unit) {
-    val forcedExcluded = app.isForcedExcluded
-    val checked = when {
-        forcedExcluded -> mode == PerAppVpnMode.EXCEPT_DISALLOWED
+private fun isActive(
+    app: AppInfo,
+    mode: PerAppVpnMode,
+): Boolean =
+    when {
+        app.isForcedExcluded -> true
         mode == PerAppVpnMode.ONLY_ALLOWED -> app.isAllowed
         mode == PerAppVpnMode.EXCEPT_DISALLOWED -> app.isDisallowed
         else -> false
     }
+
+@Composable
+private fun AppRow(
+    app: AppInfo,
+    mode: PerAppVpnMode,
+    onToggle: () -> Unit,
+) {
+    val forcedExcluded = app.isForcedExcluded
+    val checked =
+        when {
+            forcedExcluded -> mode == PerAppVpnMode.EXCEPT_DISALLOWED
+            mode == PerAppVpnMode.ONLY_ALLOWED -> app.isAllowed
+            mode == PerAppVpnMode.EXCEPT_DISALLOWED -> app.isDisallowed
+            else -> false
+        }
     val icon by produceState<Bitmap?>(null, app.icon) {
         value = withContext(Dispatchers.Default) { app.icon?.toBitmapCompat() }
     }
     SettingsRow(
-        modifier = Modifier.toggleable(
-            value = checked,
-            enabled = !forcedExcluded,
-            role = Role.Switch,
-            onValueChange = { onToggle() },
-        ),
+        modifier =
+            Modifier.toggleable(
+                value = checked,
+                enabled = !forcedExcluded,
+                role = Role.Switch,
+                onValueChange = { onToggle() },
+            ),
         leading = {
             icon?.let { Image(it.asImageBitmap(), null, Modifier.size(32.dp)) } ?: Spacer(Modifier.size(32.dp))
         },

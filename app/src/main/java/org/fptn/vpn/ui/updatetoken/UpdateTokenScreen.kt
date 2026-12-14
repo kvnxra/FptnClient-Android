@@ -66,11 +66,12 @@ fun UpdateTokenScreen(
                 onDoneNavigateSettings()
             } catch (e: Exception) {
                 XLog.tag(TAG).e("Token update failed: %s", e.javaClass.simpleName)
-                val localizedMessage = if (e is PVNClientException && e.errorCode != ErrorCode.UNKNOWN_ERROR) {
-                    getStringResourceByName(context, e.errorCode.value) ?: e.message.orEmpty()
-                } else {
-                    e.message.orEmpty()
-                }
+                val localizedMessage =
+                    if (e is PVNClientException && e.errorCode != ErrorCode.UNKNOWN_ERROR) {
+                        getStringResourceByName(context, e.errorCode.value) ?: e.message.orEmpty()
+                    } else {
+                        e.message.orEmpty()
+                    }
                 Toast.makeText(context, localizedMessage, Toast.LENGTH_SHORT).show()
                 viewModel.errorTextLiveData.postValue(localizedMessage)
             }
@@ -79,7 +80,12 @@ fun UpdateTokenScreen(
 
     Column(Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             ScreenTitle(stringResource(R.string.update_token_button))

@@ -73,7 +73,9 @@ fun BypassMethodsScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val bypassMethod by viewModel.bypassCensorshipMethodMutableLiveData.observeAsState(BypassCensorshipMethod.TLS_OBFUSCATION)
+    val bypassMethod by viewModel.bypassCensorshipMethodMutableLiveData.observeAsState(
+        BypassCensorshipMethod.TLS_OBFUSCATION,
+    )
     val connectionStrategy by viewModel.connectionStrategyMutableLiveData.observeAsState(ConnectionStrategy.DUAL_TUNNEL)
     val sniSpoofingMode by viewModel.sniSpoofingModeMutableLiveData.observeAsState(SniSpoofingMode.SNI)
     val currentSni by viewModel.sniMutableLiveData.observeAsState("")
@@ -107,37 +109,42 @@ fun BypassMethodsScreen(
     val currentViewModel = rememberUpdatedState(viewModel)
     DisposableEffect(lifecycleOwner) {
         var connection: ServiceConnection? = null
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> {
-                    val conn = object : ServiceConnection {
-                        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-                            val binder = service as SniCheckerService.LocalBinder
-                            currentViewModel.value.subscribeService(binder.service)
-                        }
+        val observer =
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_START -> {
+                        val conn =
+                            object : ServiceConnection {
+                                override fun onServiceConnected(
+                                    name: ComponentName?,
+                                    service: IBinder?,
+                                ) {
+                                    val binder = service as SniCheckerService.LocalBinder
+                                    currentViewModel.value.subscribeService(binder.service)
+                                }
 
-                        override fun onServiceDisconnected(name: ComponentName?) {
-                            currentViewModel.value.unsubscribe()
-                        }
+                                override fun onServiceDisconnected(name: ComponentName?) {
+                                    currentViewModel.value.unsubscribe()
+                                }
+                            }
+                        connection = conn
+                        SniCheckerService.bindService(context, conn)
                     }
-                    connection = conn
-                    SniCheckerService.bindService(context, conn)
-                }
 
-                Lifecycle.Event.ON_STOP -> {
-                    connection?.let {
-                        try {
-                            context.unbindService(it)
-                        } catch (e: Exception) {
-                            XLog.tag(TAG).e("Error unbinding SNI checker service: %s", e.message)
+                    Lifecycle.Event.ON_STOP -> {
+                        connection?.let {
+                            try {
+                                context.unbindService(it)
+                            } catch (e: Exception) {
+                                XLog.tag(TAG).e("Error unbinding SNI checker service: %s", e.message)
+                            }
                         }
+                        connection = null
                     }
-                    connection = null
-                }
 
-                else -> Unit
+                    else -> Unit
+                }
             }
-        }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
@@ -202,7 +209,13 @@ fun BypassMethodsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState).padding(16.dp)) {
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(16.dp),
+        ) {
             ScreenTitle(stringResource(R.string.bypass_methods_title))
             SectionTitle(stringResource(R.string.connection_strategy_title))
             SettingsGroup(Modifier.selectableGroup()) {
@@ -260,9 +273,10 @@ fun BypassMethodsScreen(
                 }
                 SupportingText(stringResource(R.string.sni_text_description), Modifier.padding(16.dp))
                 TonalCard(
-                    modifier = Modifier.onGloballyPositioned { coordinates ->
-                        autoScanCardOffsetPx = coordinates.positionInParent().y.toInt()
-                    },
+                    modifier =
+                        Modifier.onGloballyPositioned { coordinates ->
+                            autoScanCardOffsetPx = coordinates.positionInParent().y.toInt()
+                        },
                 ) {
                     Text(stringResource(R.string.auto_sni_label), style = MaterialTheme.typography.titleMedium)
                     SupportingText("${stringResource(R.string.loaded_sni_label)} $sniCount")
@@ -290,7 +304,11 @@ fun BypassMethodsScreen(
                     ) {
                         Text(
                             stringResource(
-                                if (sniCheckingActive) R.string.stop_sni_checking_button_label else R.string.auto_select_sni,
+                                if (sniCheckingActive) {
+                                    R.string.stop_sni_checking_button_label
+                                } else {
+                                    R.string.auto_select_sni
+                                },
                             ),
                         )
                     }
@@ -347,27 +365,29 @@ fun BypassMethodsScreen(
 }
 
 @Composable
-private fun connectionStrategyLabel(strategy: ConnectionStrategy): String = when (strategy) {
-    ConnectionStrategy.DUAL_TUNNEL -> stringResource(R.string.connection_strategy_dual)
-    ConnectionStrategy.ROLLING_TUNNEL -> stringResource(R.string.connection_strategy_rolling)
-    ConnectionStrategy.TRIPLE_TUNNEL -> stringResource(R.string.connection_strategy_triple)
-}
+private fun connectionStrategyLabel(strategy: ConnectionStrategy): String =
+    when (strategy) {
+        ConnectionStrategy.DUAL_TUNNEL -> stringResource(R.string.connection_strategy_dual)
+        ConnectionStrategy.ROLLING_TUNNEL -> stringResource(R.string.connection_strategy_rolling)
+        ConnectionStrategy.TRIPLE_TUNNEL -> stringResource(R.string.connection_strategy_triple)
+    }
 
 @Composable
-private fun sniSpoofingModeLabel(mode: SniSpoofingMode): String = when (mode) {
-    SniSpoofingMode.SNI -> stringResource(R.string.sni)
-    SniSpoofingMode.SNI_REALITY_CHROME_149 -> stringResource(R.string.sni_reality_radio_button_label_chrome_149)
-    SniSpoofingMode.SNI_REALITY_CHROME_148 -> stringResource(R.string.sni_reality_radio_button_label_chrome_148)
-    SniSpoofingMode.SNI_REALITY_CHROME_147 -> stringResource(R.string.sni_reality_radio_button_label_chrome_147)
-    SniSpoofingMode.SNI_REALITY_CHROME_146 -> stringResource(R.string.sni_reality_radio_button_label_chrome_146)
-    SniSpoofingMode.SNI_REALITY_CHROME_145 -> stringResource(R.string.sni_reality_radio_button_label_chrome_145)
-    SniSpoofingMode.SNI_REALITY_FIREFOX_151 -> stringResource(R.string.sni_reality_radio_button_label_firefox_151)
-    SniSpoofingMode.SNI_REALITY_FIREFOX_150 -> stringResource(R.string.sni_reality_radio_button_label_firefox_150)
-    SniSpoofingMode.SNI_REALITY_FIREFOX_149 -> stringResource(R.string.sni_reality_radio_button_label_firefox_149)
-    SniSpoofingMode.SNI_REALITY_YANDEX_26_4 -> stringResource(R.string.sni_reality_radio_button_label_yandex_26_4)
-    SniSpoofingMode.SNI_REALITY_YANDEX_26_3 -> stringResource(R.string.sni_reality_radio_button_label_yandex_26_3)
-    SniSpoofingMode.SNI_REALITY_YANDEX_25 -> stringResource(R.string.sni_reality_radio_button_label_yandex_25)
-    SniSpoofingMode.SNI_REALITY_YANDEX_24 -> stringResource(R.string.sni_reality_radio_button_label_yandex_24)
-    SniSpoofingMode.SNI_REALITY_SAFARI_26_5 -> stringResource(R.string.sni_reality_radio_button_label_safari_26_5)
-    SniSpoofingMode.SNI_REALITY_SAFARI_26_4 -> stringResource(R.string.sni_reality_radio_button_label_safari_26_4)
-}
+private fun sniSpoofingModeLabel(mode: SniSpoofingMode): String =
+    when (mode) {
+        SniSpoofingMode.SNI -> stringResource(R.string.sni)
+        SniSpoofingMode.SNI_REALITY_CHROME_149 -> stringResource(R.string.sni_reality_radio_button_label_chrome_149)
+        SniSpoofingMode.SNI_REALITY_CHROME_148 -> stringResource(R.string.sni_reality_radio_button_label_chrome_148)
+        SniSpoofingMode.SNI_REALITY_CHROME_147 -> stringResource(R.string.sni_reality_radio_button_label_chrome_147)
+        SniSpoofingMode.SNI_REALITY_CHROME_146 -> stringResource(R.string.sni_reality_radio_button_label_chrome_146)
+        SniSpoofingMode.SNI_REALITY_CHROME_145 -> stringResource(R.string.sni_reality_radio_button_label_chrome_145)
+        SniSpoofingMode.SNI_REALITY_FIREFOX_151 -> stringResource(R.string.sni_reality_radio_button_label_firefox_151)
+        SniSpoofingMode.SNI_REALITY_FIREFOX_150 -> stringResource(R.string.sni_reality_radio_button_label_firefox_150)
+        SniSpoofingMode.SNI_REALITY_FIREFOX_149 -> stringResource(R.string.sni_reality_radio_button_label_firefox_149)
+        SniSpoofingMode.SNI_REALITY_YANDEX_26_4 -> stringResource(R.string.sni_reality_radio_button_label_yandex_26_4)
+        SniSpoofingMode.SNI_REALITY_YANDEX_26_3 -> stringResource(R.string.sni_reality_radio_button_label_yandex_26_3)
+        SniSpoofingMode.SNI_REALITY_YANDEX_25 -> stringResource(R.string.sni_reality_radio_button_label_yandex_25)
+        SniSpoofingMode.SNI_REALITY_YANDEX_24 -> stringResource(R.string.sni_reality_radio_button_label_yandex_24)
+        SniSpoofingMode.SNI_REALITY_SAFARI_26_5 -> stringResource(R.string.sni_reality_radio_button_label_safari_26_5)
+        SniSpoofingMode.SNI_REALITY_SAFARI_26_4 -> stringResource(R.string.sni_reality_radio_button_label_safari_26_4)
+    }

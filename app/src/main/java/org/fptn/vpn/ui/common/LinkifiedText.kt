@@ -10,7 +10,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 
 @Composable
-fun LinkifiedText(text: String, linkText: String, onLinkClick: () -> Unit) {
+fun LinkifiedText(
+    text: String,
+    linkText: String,
+    onLinkClick: () -> Unit,
+) {
     val start = text.indexOf(linkText)
     val style = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
     Text(

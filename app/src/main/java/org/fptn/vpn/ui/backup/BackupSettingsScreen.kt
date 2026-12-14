@@ -29,14 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.elvishew.xlog.XLog
-import java.io.BufferedReader
-import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStreamReader
-import java.nio.charset.StandardCharsets
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.ui.common.BottomNavBar
@@ -46,6 +38,14 @@ import org.fptn.vpn.ui.common.ShareDialog
 import org.fptn.vpn.ui.common.SupportingText
 import org.fptn.vpn.ui.common.TonalCard
 import org.fptn.vpn.utils.backup.SettingsBackupManager
+import java.io.BufferedReader
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private const val TAG = "BackupSettingsScreen"
 
@@ -58,22 +58,24 @@ fun BackupSettingsScreen(
     var showRestoreConfirm by remember { mutableStateOf<Uri?>(null) }
     var showShareDialog by remember { mutableStateOf(false) }
 
-    val createFileLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        val uri = result.data?.data
-        if (result.resultCode == Activity.RESULT_OK && uri != null) {
-            writeBackupToUri(context, uri)
+    val createFileLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            val uri = result.data?.data
+            if (result.resultCode == Activity.RESULT_OK && uri != null) {
+                writeBackupToUri(context, uri)
+            }
         }
-    }
-    val openFileLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        val uri = result.data?.data
-        if (result.resultCode == Activity.RESULT_OK && uri != null) {
-            showRestoreConfirm = uri
+    val openFileLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            val uri = result.data?.data
+            if (result.resultCode == Activity.RESULT_OK && uri != null) {
+                showRestoreConfirm = uri
+            }
         }
-    }
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -136,21 +138,29 @@ fun BackupSettingsScreen(
     }
 }
 
-private fun onSaveToFile(context: android.content.Context, launcher: androidx.activity.result.ActivityResultLauncher<Intent>) {
-    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-        addCategory(Intent.CATEGORY_OPENABLE)
-        type = "application/json"
-        putExtra(Intent.EXTRA_TITLE, generateBackupFileName())
-    }
+private fun onSaveToFile(
+    context: android.content.Context,
+    launcher: androidx.activity.result.ActivityResultLauncher<Intent>,
+) {
+    val intent =
+        Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, generateBackupFileName())
+        }
     launchBackupPicker(context, launcher, intent)
 }
 
-private fun onLoadFromFile(context: android.content.Context, launcher: androidx.activity.result.ActivityResultLauncher<Intent>) {
-    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-        addCategory(Intent.CATEGORY_OPENABLE)
-        // Downloaded/shared *.json files often come with a generic mime type
-        type = "*/*"
-    }
+private fun onLoadFromFile(
+    context: android.content.Context,
+    launcher: androidx.activity.result.ActivityResultLauncher<Intent>,
+) {
+    val intent =
+        Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            // Downloaded/shared *.json files often come with a generic mime type
+            type = "*/*"
+        }
     launchBackupPicker(context, launcher, intent)
 }
 
@@ -169,7 +179,10 @@ private fun launchBackupPicker(
     }
 }
 
-private fun writeBackupToUri(context: android.content.Context, uri: Uri) {
+private fun writeBackupToUri(
+    context: android.content.Context,
+    uri: Uri,
+) {
     Thread {
         try {
             val json = SettingsBackupManager.exportToJson(context)
@@ -202,15 +215,18 @@ private fun onShare(context: android.content.Context) {
             }
 
             val contentUri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", backupFile)
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "application/json"
-                putExtra(Intent.EXTRA_STREAM, contentUri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
+            val shareIntent =
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_STREAM, contentUri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
 
             XLog.tag(TAG).i("Sharing settings backup [file=%s]", backupFile.name)
             ContextCompat.getMainExecutor(context).execute {
-                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.backup_share_button)))
+                context.startActivity(
+                    Intent.createChooser(shareIntent, context.getString(R.string.backup_share_button)),
+                )
             }
         } catch (e: Exception) {
             XLog.tag(TAG).e("Failed to share settings backup: %s", e.message)
@@ -221,11 +237,15 @@ private fun onShare(context: android.content.Context) {
     }.start()
 }
 
-private fun restoreFromUri(context: android.content.Context, uri: Uri) {
+private fun restoreFromUri(
+    context: android.content.Context,
+    uri: Uri,
+) {
     Thread {
         try {
-            val json = BufferedReader(InputStreamReader(context.contentResolver.openInputStream(uri), StandardCharsets.UTF_8))
-                .use { it.lineSequence().joinToString("\n") }
+            val json =
+                BufferedReader(InputStreamReader(context.contentResolver.openInputStream(uri), StandardCharsets.UTF_8))
+                    .use { it.lineSequence().joinToString("\n") }
             SettingsBackupManager.importFromJson(context, json)
             XLog.tag(TAG).i("Settings restored from backup [uri=%s]", uri)
             ContextCompat.getMainExecutor(context).execute {

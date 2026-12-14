@@ -21,7 +21,10 @@ import androidx.compose.ui.unit.dp
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.theme.LocalAppearance
 
-internal enum class BarAction(val label: Int, val icon: Int) {
+internal enum class BarAction(
+    val label: Int,
+    val icon: Int,
+) {
     Home(R.string.menu_home, R.drawable.ic_baseline_home_24),
     Settings(R.string.menu_settings, R.drawable.ic_baseline_settings_24),
     Share(R.string.menu_share, R.drawable.ic_baseline_share_24),
@@ -38,11 +41,12 @@ internal class BarActions(
 ) {
     fun selected(action: BarAction): Boolean = action == if (isHome) BarAction.Home else BarAction.Settings
 
-    fun enabled(action: BarAction): Boolean = when (action) {
-        BarAction.Home -> homeEnabled
-        BarAction.Settings -> settingsEnabled
-        BarAction.Share -> true
-    }
+    fun enabled(action: BarAction): Boolean =
+        when (action) {
+            BarAction.Home -> homeEnabled
+            BarAction.Settings -> settingsEnabled
+            BarAction.Share -> true
+        }
 
     fun click(action: BarAction) {
         if (!enabled(action)) return
@@ -70,15 +74,23 @@ fun BottomNavBar(
     if (WindowInsets.ime.getBottom(density) > 0) return
     val floating = LocalAppearance.current.value.floatingNavigation
     val showLabels = LocalConfiguration.current.screenWidthDp / density.fontScale >= 340
-    val actions = BarActions(
-        isHomeScreen, isSettingsScreen, homeEnabled, settingsEnabled, onNavigateHome, onNavigateSettings, onShare,
-    )
+    val actions =
+        BarActions(
+            isHomeScreen,
+            isSettingsScreen,
+            homeEnabled,
+            settingsEnabled,
+            onNavigateHome,
+            onNavigateSettings,
+            onShare,
+        )
     NavigationBar(
-        modifier = if (floating) {
-            modifier.padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(28.dp))
-        } else {
-            modifier
-        },
+        modifier =
+            if (floating) {
+                modifier.padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(28.dp))
+            } else {
+                modifier
+            },
         windowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -91,7 +103,12 @@ fun BottomNavBar(
                 icon = {
                     Icon(painterResource(action.icon), if (showLabels) null else title, Modifier.size(24.dp))
                 },
-                label = if (showLabels) { { Text(title) } } else null,
+                label =
+                    if (showLabels) {
+                        { Text(title) }
+                    } else {
+                        null
+                    },
             )
         }
     }

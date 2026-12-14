@@ -27,15 +27,19 @@ import org.fptn.vpn.ui.theme.LocalAppearance
 import org.fptn.vpn.ui.theme.ThemeMode
 
 internal val ThemeMode.label: Int
-    get() = when (this) {
-        ThemeMode.System -> R.string.theme_system
-        ThemeMode.Light -> R.string.theme_light
-        ThemeMode.Dark -> R.string.theme_dark
-        ThemeMode.Amoled -> R.string.theme_amoled
-    }
+    get() =
+        when (this) {
+            ThemeMode.System -> R.string.theme_system
+            ThemeMode.Light -> R.string.theme_light
+            ThemeMode.Dark -> R.string.theme_dark
+            ThemeMode.Amoled -> R.string.theme_amoled
+        }
 
 @Composable
-fun AppearanceScreen(onNavigateHome: () -> Unit, onNavigateSettings: () -> Unit) {
+fun AppearanceScreen(
+    onNavigateHome: () -> Unit,
+    onNavigateSettings: () -> Unit,
+) {
     val store = LocalAppearance.current
     val current = store.value
     var share by remember { mutableStateOf(false) }

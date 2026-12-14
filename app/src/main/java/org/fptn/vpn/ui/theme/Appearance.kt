@@ -20,17 +20,20 @@ data class Appearance(
     val floatingNavigation: Boolean = true,
     val expressiveMotion: Boolean = true,
 ) {
-    fun isDark(systemDark: Boolean): Boolean = when (theme) {
-        ThemeMode.System -> systemDark
-        ThemeMode.Light -> false
-        ThemeMode.Dark, ThemeMode.Amoled -> true
-    }
+    fun isDark(systemDark: Boolean): Boolean =
+        when (theme) {
+            ThemeMode.System -> systemDark
+            ThemeMode.Light -> false
+            ThemeMode.Dark, ThemeMode.Amoled -> true
+        }
 
     fun useDynamicColors(api: Int): Boolean = dynamicColors && api >= 31
 }
 
 // Deliberately separate from the preferences read by SettingsBackupManager.
-class AppearanceStore(private val preferences: SharedPreferences) {
+class AppearanceStore(
+    private val preferences: SharedPreferences,
+) {
     constructor(context: Context) : this(context.getSharedPreferences("appearance", Context.MODE_PRIVATE))
 
     var value by mutableStateOf(
@@ -44,7 +47,8 @@ class AppearanceStore(private val preferences: SharedPreferences) {
         private set
 
     fun update(next: Appearance) {
-        preferences.edit()
+        preferences
+            .edit()
             .putString("theme", next.theme.name)
             .putBoolean("dynamic_colors", next.dynamicColors)
             .putBoolean("floating_navigation", next.floatingNavigation)

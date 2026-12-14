@@ -24,12 +24,17 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import org.fptn.vpn.R
 
-internal fun pastedToken(text: CharSequence?): String? = text?.toString()?.trim()?.takeIf {
-    it.startsWith("fptn:") || it.startsWith("fptnb:")
-}
+internal fun pastedToken(text: CharSequence?): String? =
+    text?.toString()?.trim()?.takeIf {
+        it.startsWith("fptn:") || it.startsWith("fptnb:")
+    }
 
 @Composable
-fun TokenField(value: TextFieldValue, error: String, onChange: (TextFieldValue) -> Unit) {
+fun TokenField(
+    value: TextFieldValue,
+    error: String,
+    onChange: (TextFieldValue) -> Unit,
+) {
     val context = LocalContext.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -46,7 +51,12 @@ fun TokenField(value: TextFieldValue, error: String, onChange: (TextFieldValue) 
         label = { Text(stringResource(R.string.paste_your_token)) },
         maxLines = 5,
         isError = error.isNotEmpty(),
-        supportingText = if (error.isNotEmpty()) { { Text(error) } } else null,
+        supportingText =
+            if (error.isNotEmpty()) {
+                { Text(error) }
+            } else {
+                null
+            },
         trailingIcon = {
             Row {
                 IconButton(onClick = {

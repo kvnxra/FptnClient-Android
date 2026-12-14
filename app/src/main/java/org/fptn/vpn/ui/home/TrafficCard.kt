@@ -28,12 +28,18 @@ fun TrafficCard(
     TonalCard(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             TrafficMetric(
-                stringResource(R.string.traffic_download), downloadSpeed, downloadTraffic,
-                MaterialTheme.colorScheme.primary, Modifier.weight(1f),
+                stringResource(R.string.traffic_download),
+                downloadSpeed,
+                downloadTraffic,
+                MaterialTheme.colorScheme.primary,
+                Modifier.weight(1f),
             )
             TrafficMetric(
-                stringResource(R.string.traffic_upload), uploadSpeed, uploadTraffic,
-                MaterialTheme.colorScheme.tertiary, Modifier.weight(1f),
+                stringResource(R.string.traffic_upload),
+                uploadSpeed,
+                uploadTraffic,
+                MaterialTheme.colorScheme.tertiary,
+                Modifier.weight(1f),
             )
         }
         if (showChart) TrafficSpeedChart(speedSample)
@@ -41,7 +47,13 @@ fun TrafficCard(
 }
 
 @Composable
-private fun TrafficMetric(label: String, rate: String, total: String, color: Color, modifier: Modifier) {
+private fun TrafficMetric(
+    label: String,
+    rate: String,
+    total: String,
+    color: Color,
+    modifier: Modifier,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, color = color, style = MaterialTheme.typography.labelLarge)
         Text(rate, style = MaterialTheme.typography.titleMedium)

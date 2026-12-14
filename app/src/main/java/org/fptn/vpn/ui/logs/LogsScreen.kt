@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -45,11 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java.io.File
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.common.BottomNavBar
 import org.fptn.vpn.ui.common.ShareDialog
 import org.fptn.vpn.utils.startIfResolvable
+import java.io.File
 
 private const val LOAD_MORE_INDEX_THRESHOLD = 2
 
@@ -88,11 +90,12 @@ fun LogsScreen(
         snapshotFlow { listState.firstVisibleItemIndex }.collect { index ->
             val current = viewModel.uiStateLiveData.value as? LogsUiState.Content ?: return@collect
             if (index <= LOAD_MORE_INDEX_THRESHOLD && current.hasMoreBefore && !current.loadingOlder) {
-                pendingPrependAnchor = PrependAnchor(
-                    indexBefore = index,
-                    offsetBefore = listState.firstVisibleItemScrollOffset,
-                    lineCountBefore = current.lines.size,
-                )
+                pendingPrependAnchor =
+                    PrependAnchor(
+                        indexBefore = index,
+                        offsetBefore = listState.firstVisibleItemScrollOffset,
+                        lineCountBefore = current.lines.size,
+                    )
                 viewModel.loadOlder()
             }
         }
@@ -138,23 +141,27 @@ fun LogsScreen(
                 }
             is LogsUiState.Content ->
                 if (state.lines.isEmpty()) {
-                    CenteredMessage(centeredModifier) { PlaceholderText(stringResource(R.string.logs_error_empty_file)) }
+                    CenteredMessage(
+                        centeredModifier,
+                    ) { PlaceholderText(stringResource(R.string.logs_error_empty_file)) }
                 } else {
                     val defaultToolbar = LocalTextToolbar.current
-                    val toastingToolbar = remember(defaultToolbar) {
-                        ToastOnCopyTextToolbar(defaultToolbar) {
-                            Toast.makeText(context, R.string.logs_copied, Toast.LENGTH_SHORT).show()
+                    val toastingToolbar =
+                        remember(defaultToolbar) {
+                            ToastOnCopyTextToolbar(defaultToolbar) {
+                                Toast.makeText(context, R.string.logs_copied, Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
                     CompositionLocalProvider(LocalTextToolbar provides toastingToolbar) {
                         SelectionContainer(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                .padding(12.dp),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .padding(12.dp),
                         ) {
                             LazyColumn(state = listState) {
                                 if (state.hasMoreBefore) {
@@ -198,7 +205,11 @@ fun LogsScreen(
     }
 }
 
-private data class PrependAnchor(val indexBefore: Int, val offsetBefore: Int, val lineCountBefore: Int)
+private data class PrependAnchor(
+    val indexBefore: Int,
+    val offsetBefore: Int,
+    val lineCountBefore: Int,
+)
 
 /**
  * Delegates to the platform [TextToolbar] so text selection/copy keeps its normal behavior,
@@ -219,12 +230,13 @@ private class ToastOnCopyTextToolbar(
     ) {
         delegate.showMenu(
             rect = rect,
-            onCopyRequested = onCopyRequested?.let {
-                {
-                    it()
-                    onCopy()
-                }
-            },
+            onCopyRequested =
+                onCopyRequested?.let {
+                    {
+                        it()
+                        onCopy()
+                    }
+                },
             onPasteRequested = onPasteRequested,
             onCutRequested = onCutRequested,
             onSelectAllRequested = onSelectAllRequested,
@@ -235,11 +247,16 @@ private class ToastOnCopyTextToolbar(
 }
 
 @Composable
-private fun CenteredMessage(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun CenteredMessage(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(24.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -251,16 +268,20 @@ private fun PlaceholderText(text: String) {
     Text(text = text, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
 }
 
-private fun sendLogFile(context: Context, file: File?) {
+private fun sendLogFile(
+    context: Context,
+    file: File?,
+) {
     if (file == null) {
         Toast.makeText(context, R.string.logs_empty, Toast.LENGTH_SHORT).show()
         return
     }
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
+    val intent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     context.startIfResolvable(Intent.createChooser(intent, context.getString(R.string.send_log_file)))
 }

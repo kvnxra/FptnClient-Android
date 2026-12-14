@@ -74,27 +74,31 @@ fun SettingsScreen(
     var showBackgroundDataDialog by remember { mutableStateOf(false) }
 
     var batteryOptimizationGranted by remember { mutableStateOf(PermissionsUtils.checkBatteryOptimizations(context)) }
-    var backgroundDataGranted by remember { mutableStateOf(PermissionsUtils.checkBackgroundDataTransferRestrictions(context)) }
+    var backgroundDataGranted by remember {
+        mutableStateOf(PermissionsUtils.checkBackgroundDataTransferRestrictions(context))
+    }
     var logLevel by remember { mutableStateOf(SharedPrefUtils.getLogLevel(context)) }
 
-    val appVersion = remember {
-        try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
-        } catch (e: PackageManager.NameNotFoundException) {
-            XLog.tag(TAG).e("Failed to read app version: %s", e.message)
-            ""
+    val appVersion =
+        remember {
+            try {
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
+            } catch (e: PackageManager.NameNotFoundException) {
+                XLog.tag(TAG).e("Failed to read app version: %s", e.message)
+                ""
+            }
         }
-    }
 
     // Re-check permission state whenever the user comes back from the system settings screen,
     // exactly like the legacy Activity's onResume override.
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                batteryOptimizationGranted = PermissionsUtils.checkBatteryOptimizations(context)
-                backgroundDataGranted = PermissionsUtils.checkBackgroundDataTransferRestrictions(context)
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    batteryOptimizationGranted = PermissionsUtils.checkBatteryOptimizations(context)
+                    backgroundDataGranted = PermissionsUtils.checkBackgroundDataTransferRestrictions(context)
+                }
             }
-        }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
@@ -326,11 +330,12 @@ private fun requestBackgroundDataTransferPermission(context: android.content.Con
 }
 
 @Composable
-private fun logLevelLabel(level: AppLogLevel): String = when (level) {
-    AppLogLevel.VERBOSE -> stringResource(R.string.log_level_verbose)
-    AppLogLevel.DEBUG -> stringResource(R.string.log_level_debug)
-    AppLogLevel.INFO -> stringResource(R.string.log_level_info)
-    AppLogLevel.WARN -> stringResource(R.string.log_level_warn)
-    AppLogLevel.ERROR -> stringResource(R.string.log_level_error)
-    AppLogLevel.NONE -> stringResource(R.string.log_level_none)
-}
+private fun logLevelLabel(level: AppLogLevel): String =
+    when (level) {
+        AppLogLevel.VERBOSE -> stringResource(R.string.log_level_verbose)
+        AppLogLevel.DEBUG -> stringResource(R.string.log_level_debug)
+        AppLogLevel.INFO -> stringResource(R.string.log_level_info)
+        AppLogLevel.WARN -> stringResource(R.string.log_level_warn)
+        AppLogLevel.ERROR -> stringResource(R.string.log_level_error)
+        AppLogLevel.NONE -> stringResource(R.string.log_level_none)
+    }

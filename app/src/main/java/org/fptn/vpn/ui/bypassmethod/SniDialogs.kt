@@ -22,15 +22,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.elvishew.xlog.XLog
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.util.Locale
 import org.fptn.vpn.R
 import org.fptn.vpn.database.entity.ServerEntity
 import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.ui.common.CheckRow
 import org.fptn.vpn.ui.common.ServerDropdown
 import org.fptn.vpn.ui.common.SettingsGroup
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.Locale
 
 private const val TAG = "SniDialogs"
 private const val MIN_SNI_SUGGESTION_LENGTH = 3
@@ -86,13 +86,14 @@ fun EditSniDialog(
 ) {
     var text by remember { mutableStateOf(initialSni) }
     var expanded by remember { mutableStateOf(false) }
-    val filteredSuggestions = remember(text, suggestions) {
-        if (text.length < MIN_SNI_SUGGESTION_LENGTH) {
-            emptyList()
-        } else {
-            suggestions.filter { it.contains(text, ignoreCase = true) }.take(5)
+    val filteredSuggestions =
+        remember(text, suggestions) {
+            if (text.length < MIN_SNI_SUGGESTION_LENGTH) {
+                emptyList()
+            } else {
+                suggestions.filter { it.contains(text, ignoreCase = true) }.take(5)
+            }
         }
-    }
 
     AppDialog(
         onDismissRequest = onDismiss,
@@ -155,7 +156,10 @@ fun loadSniSuggestions(context: Context): List<String> {
     return result
 }
 
-private fun readSniRawFile(context: Context, rawResId: Int): List<String> {
+private fun readSniRawFile(
+    context: Context,
+    rawResId: Int,
+): List<String> {
     val list = mutableListOf<String>()
     try {
         context.resources.openRawResource(rawResId).use { inputStream ->

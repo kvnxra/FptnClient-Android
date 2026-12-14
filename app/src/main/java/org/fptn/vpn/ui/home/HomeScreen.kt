@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -136,27 +135,31 @@ fun HomeScreen(
     val showPermissionWarning = connectionState == ConnectionState.CONNECTED && needsBackgroundSetup
     val activeState = connectionState.isActiveState
 
-    val vpnPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            FptnService.startToConnect(context, selectedServer)
-        } else {
-            showVpnSetupErrorDialog = true
-        }
-    }
-
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (!granted) {
-            val activity = context.findActivity()
-            if (activity != null && !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                notificationPermanentlyDenied = true
+    val vpnPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                FptnService.startToConnect(context, selectedServer)
+            } else {
+                showVpnSetupErrorDialog = true
             }
         }
-        notificationsGranted = PermissionsUtils.checkNotificationEnabled(context)
-    }
+
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (!granted) {
+                val activity = context.findActivity()
+                if (activity != null &&
+                    !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+                ) {
+                    notificationPermanentlyDenied = true
+                }
+            }
+            notificationsGranted = PermissionsUtils.checkNotificationEnabled(context)
+        }
 
     fun connectVpn() {
         val intent = VpnService.prepare(context)
@@ -216,46 +219,51 @@ fun HomeScreen(
     // ping checking is only ever active while DISCONNECTED and the screen is in the foreground).
     DisposableEffect(lifecycleOwner) {
         var connection: ServiceConnection? = null
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> {
-                    connection = object : ServiceConnection {
-                        override fun onServiceConnected(name: ComponentName, service: IBinder) {
-                            val localBinder = service as FptnService.LocalBinder
-                            viewModel.subscribeService(localBinder.service)
-                        }
+        val observer =
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_START -> {
+                        connection =
+                            object : ServiceConnection {
+                                override fun onServiceConnected(
+                                    name: ComponentName,
+                                    service: IBinder,
+                                ) {
+                                    val localBinder = service as FptnService.LocalBinder
+                                    viewModel.subscribeService(localBinder.service)
+                                }
 
-                        override fun onServiceDisconnected(name: ComponentName?) {
-                            viewModel.unsubscribe()
-                        }
-                    }.also { FptnService.bindService(context, it) }
-                }
-
-                Lifecycle.Event.ON_STOP -> {
-                    connection?.let {
-                        try {
-                            context.unbindService(it)
-                        } catch (e: Exception) {
-                            // Already unbound (e.g. service process gone) — nothing to clean up.
-                        }
+                                override fun onServiceDisconnected(name: ComponentName?) {
+                                    viewModel.unsubscribe()
+                                }
+                            }.also { FptnService.bindService(context, it) }
                     }
-                    connection = null
-                }
 
-                Lifecycle.Event.ON_RESUME -> {
-                    isResumed = true
-                    notificationsGranted = PermissionsUtils.checkNotificationEnabled(context)
-                    batteryGranted = PermissionsUtils.checkBatteryOptimizations(context)
-                    showTrafficChart = SharedPrefUtils.getShowTrafficChart(context)
-                }
+                    Lifecycle.Event.ON_STOP -> {
+                        connection?.let {
+                            try {
+                                context.unbindService(it)
+                            } catch (e: Exception) {
+                                // Already unbound (e.g. service process gone) — nothing to clean up.
+                            }
+                        }
+                        connection = null
+                    }
 
-                Lifecycle.Event.ON_PAUSE -> {
-                    isResumed = false
-                }
+                    Lifecycle.Event.ON_RESUME -> {
+                        isResumed = true
+                        notificationsGranted = PermissionsUtils.checkNotificationEnabled(context)
+                        batteryGranted = PermissionsUtils.checkBatteryOptimizations(context)
+                        showTrafficChart = SharedPrefUtils.getShowTrafficChart(context)
+                    }
 
-                else -> {}
+                    Lifecycle.Event.ON_PAUSE -> {
+                        isResumed = false
+                    }
+
+                    else -> {}
+                }
             }
-        }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
@@ -291,14 +299,16 @@ fun HomeScreen(
     // serverEntities so the very first load (which lands after INITIAL's DISCONNECTED
     // state is already composed) still applies the saved/AUTO selection once it arrives.
     LaunchedEffect(connectionState, serverEntities) {
-        val enteringDisconnected = connectionState == ConnectionState.DISCONNECTED &&
-            previousConnectionState != ConnectionState.DISCONNECTED
+        val enteringDisconnected =
+            connectionState == ConnectionState.DISCONNECTED &&
+                previousConnectionState != ConnectionState.DISCONNECTED
         if (serverEntities.isNotEmpty() && (enteringDisconnected || !serverSelectionInitialized)) {
-            selectedServer = if (SharedPrefUtils.getResetSelectedServerEnabled(context)) {
-                serverEntities[0]
-            } else {
-                serverEntities.firstOrNull { it.isSelected } ?: serverEntities[0]
-            }
+            selectedServer =
+                if (SharedPrefUtils.getResetSelectedServerEnabled(context)) {
+                    serverEntities[0]
+                } else {
+                    serverEntities.firstOrNull { it.isSelected } ?: serverEntities[0]
+                }
             serverSelectionInitialized = true
         }
         previousConnectionState = connectionState
@@ -309,17 +319,18 @@ fun HomeScreen(
         when {
             exception.errorCode == ErrorCode.VPN_INTERFACE_ERROR -> showVpnSetupErrorDialog = true
             ErrorCode.isNeedToOfferRefreshToken(exception.errorCode) -> {
-                val result = snackbarHostState.showSnackbar(
-                    message = statusText,
-                    actionLabel = context.getString(R.string.refresh_token),
-                    duration = SnackbarDuration.Long,
-                )
+                val result =
+                    snackbarHostState.showSnackbar(
+                        message = statusText,
+                        actionLabel = context.getString(R.string.refresh_token),
+                        duration = SnackbarDuration.Long,
+                    )
                 if (result == SnackbarResult.ActionPerformed) {
                     context.startIfResolvable(
                         Intent(
                             Intent.ACTION_VIEW,
-                            context.getString(R.string.telegram_bot_link).toUri()
-                        )
+                            context.getString(R.string.telegram_bot_link).toUri(),
+                        ),
                     )
                 }
             }
@@ -331,7 +342,7 @@ fun HomeScreen(
                     SharedPrefUtils.saveConnectFailuresInRow(context, 0)
                     if (!showConnectFailedHelpDialog) {
                         connectFailedTokenStale = System.currentTimeMillis() -
-                          SharedPrefUtils.getTokenUpdatedDate(context) > TOKEN_STALE_AGE_MS
+                            SharedPrefUtils.getTokenUpdatedDate(context) > TOKEN_STALE_AGE_MS
                         showConnectFailedHelpDialog = true
                     }
                 }
@@ -376,7 +387,10 @@ fun HomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     RowIcon(R.drawable.ic_logo)
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
                 }
@@ -397,11 +411,12 @@ fun HomeScreen(
                     text = statusText,
                     style = MaterialTheme.typography.headlineLarge,
                     textAlign = TextAlign.Center,
-                    color = if (connectionState == ConnectionState.BLOCKED || serviceState.exception != null) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
+                    color =
+                        if (connectionState == ConnectionState.BLOCKED || serviceState.exception != null) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 if (showConnectedUi) {
@@ -411,7 +426,10 @@ fun HomeScreen(
                     }
                     TonalCard {
                         SupportingText(stringResource(R.string.server_label))
-                        Text(connectedServerInfo.orEmpty().displayServerInfo(), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            connectedServerInfo.orEmpty().displayServerInfo(),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                     }
                     TrafficCard(
                         downloadSpeed = downloadSpeed,

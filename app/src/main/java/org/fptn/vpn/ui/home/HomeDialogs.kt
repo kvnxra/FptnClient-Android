@@ -33,7 +33,10 @@ import org.fptn.vpn.ui.common.HtmlLinkText
  * needs — closing itself and any follow-up navigation stay the caller's responsibility.
  */
 @Composable
-fun TokenReminderDialog(onUpdateToken: () -> Unit, onLater: () -> Unit) {
+fun TokenReminderDialog(
+    onUpdateToken: () -> Unit,
+    onLater: () -> Unit,
+) {
     AppDialog(
         onDismissRequest = {}, // Not cancelable — the user must pick "Update" or "Later".
         title = { Text(stringResource(R.string.token_reminder_title)) },
@@ -48,7 +51,10 @@ fun TokenReminderDialog(onUpdateToken: () -> Unit, onLater: () -> Unit) {
 }
 
 @Composable
-fun VpnSwitchDialog(onSwitch: () -> Unit, onCancel: () -> Unit) {
+fun VpnSwitchDialog(
+    onSwitch: () -> Unit,
+    onCancel: () -> Unit,
+) {
     AppDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.vpn_switch_title)) },
@@ -63,7 +69,10 @@ fun VpnSwitchDialog(onSwitch: () -> Unit, onCancel: () -> Unit) {
 }
 
 @Composable
-fun VpnSetupErrorDialog(onOk: () -> Unit, onOpenVpnSettings: () -> Unit) {
+fun VpnSetupErrorDialog(
+    onOk: () -> Unit,
+    onOpenVpnSettings: () -> Unit,
+) {
     AppDialog(
         onDismissRequest = onOk,
         title = { Text(stringResource(R.string.vpn_setup_error_title)) },
@@ -141,22 +150,33 @@ fun BackgroundSetupDialog(
 }
 
 @Composable
-private fun SetupChecklistRow(icon: Int, title: String, description: String? = null, done: Boolean, onClick: () -> Unit) {
+private fun SetupChecklistRow(
+    icon: Int,
+    title: String,
+    description: String? = null,
+    done: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
-            .padding(12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .heightIn(min = 48.dp)
+                .clickable(onClick = onClick)
+                .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
             Text(text = title, fontSize = 14.sp)
             if (description != null) {
-                Text(text = description, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 1.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 1.dp),
+                )
             }
         }
         Icon(
@@ -180,15 +200,23 @@ fun ConnectFailedHelpDialog(
         text = {
             Column {
                 Text(
-                    text = stringResource(
-                        if (tokenIsStale) R.string.connect_failed_help_message_token_stale else R.string.connect_failed_help_message,
-                    ),
+                    text =
+                        stringResource(
+                            if (tokenIsStale) {
+                                R.string.connect_failed_help_message_token_stale
+                            } else {
+                                R.string.connect_failed_help_message
+                            },
+                        ),
                     fontSize = 13.sp,
                     modifier = Modifier.padding(bottom = 14.dp),
                 )
                 ConnectFailedHelpRow(text = stringResource(R.string.connect_failed_help_bypass), onClick = onBypass)
                 Spacer(modifier = Modifier.height(8.dp))
-                ConnectFailedHelpRow(text = stringResource(R.string.connect_failed_help_get_token), onClick = onGetToken)
+                ConnectFailedHelpRow(
+                    text = stringResource(R.string.connect_failed_help_get_token),
+                    onClick = onGetToken,
+                )
             }
         },
         confirmButton = {
@@ -198,15 +226,19 @@ fun ConnectFailedHelpDialog(
 }
 
 @Composable
-private fun ConnectFailedHelpRow(text: String, onClick: () -> Unit) {
+private fun ConnectFailedHelpRow(
+    text: String,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
-            .padding(12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .heightIn(min = 48.dp)
+                .clickable(onClick = onClick)
+                .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = text, fontSize = 14.sp, modifier = Modifier.weight(1f))

@@ -89,15 +89,18 @@ fun AppNavHost(
             SplashScreen(
                 onRouteResolved = { route ->
                     when (route) {
-                        SplashRoute.Login -> navController.navigate(AppRoute.LOGIN) {
-                            popUpTo(AppRoute.SPLASH) { inclusive = true }
-                        }
-                        SplashRoute.BypassMethods -> navController.navigate(AppRoute.BYPASS_METHODS) {
-                            popUpTo(AppRoute.SPLASH) { inclusive = true }
-                        }
-                        SplashRoute.Home -> navController.navigate(AppRoute.HOME) {
-                            popUpTo(AppRoute.SPLASH) { inclusive = true }
-                        }
+                        SplashRoute.Login ->
+                            navController.navigate(AppRoute.LOGIN) {
+                                popUpTo(AppRoute.SPLASH) { inclusive = true }
+                            }
+                        SplashRoute.BypassMethods ->
+                            navController.navigate(AppRoute.BYPASS_METHODS) {
+                                popUpTo(AppRoute.SPLASH) { inclusive = true }
+                            }
+                        SplashRoute.Home ->
+                            navController.navigate(AppRoute.HOME) {
+                                popUpTo(AppRoute.SPLASH) { inclusive = true }
+                            }
                     }
                 },
             )

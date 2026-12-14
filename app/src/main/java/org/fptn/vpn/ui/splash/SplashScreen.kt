@@ -34,26 +34,30 @@ import org.fptn.vpn.services.snichecker.SniCheckerServiceState
  * state. The resolved destination is delivered to [onRouteResolved].
  */
 @Composable
-fun SplashScreen(
-    onRouteResolved: (SplashRoute) -> Unit,
-) {
+fun SplashScreen(onRouteResolved: (SplashRoute) -> Unit) {
     val context = LocalContext.current
     var routed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        val serverCount: Int? = withContext(Dispatchers.IO) {
-            try {
-                AppDatabase.getInstance(context).serverDAO().getCount().get()
-            } catch (t: Throwable) {
-                XLog.tag("Splash").e("Failed to read server count: %s", t.message)
-                null
+        val serverCount: Int? =
+            withContext(Dispatchers.IO) {
+                try {
+                    AppDatabase
+                        .getInstance(context)
+                        .serverDAO()
+                        .getCount()
+                        .get()
+                } catch (t: Throwable) {
+                    XLog.tag("Splash").e("Failed to read server count: %s", t.message)
+                    null
+                }
             }
-        }
         val sniActive = SniCheckerService.getStaticState() == SniCheckerServiceState.ACTIVE
-        val route = when {
-            (serverCount ?: 0) > 0 -> if (sniActive) SplashRoute.BypassMethods else SplashRoute.Home
-            else -> SplashRoute.Login
-        }
+        val route =
+            when {
+                (serverCount ?: 0) > 0 -> if (sniActive) SplashRoute.BypassMethods else SplashRoute.Home
+                else -> SplashRoute.Login
+            }
         XLog.tag("Splash").i("Routing to %s [servers=%d, sniActive=%b]", route, serverCount ?: 0, sniActive)
         if (!routed) {
             routed = true
@@ -62,9 +66,10 @@ fun SplashScreen(
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

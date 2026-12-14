@@ -46,10 +46,11 @@ fun ServerDropdown(
                     servers.forEach { server ->
                         val checked = server.id == selected.id
                         SettingsRow(
-                            modifier = Modifier.selectable(checked, role = Role.RadioButton) {
-                                if (enabled) onSelect(server)
-                                open = false
-                            },
+                            modifier =
+                                Modifier.selectable(checked, role = Role.RadioButton) {
+                                    if (enabled) onSelect(server)
+                                    open = false
+                                },
                             trailing = { RadioButton(checked, onClick = null) },
                         ) {
                             ServerRow(server, Modifier.fillMaxWidth())

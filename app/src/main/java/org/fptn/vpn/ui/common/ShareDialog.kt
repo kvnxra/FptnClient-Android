@@ -39,9 +39,10 @@ fun ShareDialog(onDismiss: () -> Unit) {
                 )
                 HtmlLinkText(
                     html = stringResource(R.string.info_message_html),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
                 )
                 Text(stringResource(R.string.menu_share))
             }
@@ -65,14 +66,19 @@ fun ShareDialog(onDismiss: () -> Unit) {
 private fun shareViaMessage(context: android.content.Context) {
     val shareTitle = context.getString(R.string.share_title)
     val shareMessage = context.getString(R.string.share_message)
-    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, shareMessage)
-    }
+    val shareIntent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareMessage)
+        }
     context.startIfResolvable(Intent.createChooser(shareIntent, shareTitle))
 }
 
-private fun generateQrCode(text: String, width: Int, height: Int): Bitmap {
+private fun generateQrCode(
+    text: String,
+    width: Int,
+    height: Int,
+): Bitmap {
     val bitMatrix: BitMatrix = MultiFormatWriter().encode(text, BarcodeFormat.QR_CODE, width, height)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     for (x in 0 until width) {

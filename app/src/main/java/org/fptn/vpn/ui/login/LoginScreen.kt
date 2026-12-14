@@ -60,11 +60,12 @@ fun LoginScreen(
                 onLoginSuccess()
             } catch (e: Exception) {
                 XLog.tag(TAG).e("Login failed: %s", e.javaClass.simpleName)
-                val localizedMessage = if (e is PVNClientException && e.errorCode != ErrorCode.UNKNOWN_ERROR) {
-                    getStringResourceByName(context, e.errorCode.value) ?: e.message.orEmpty()
-                } else {
-                    e.message.orEmpty()
-                }
+                val localizedMessage =
+                    if (e is PVNClientException && e.errorCode != ErrorCode.UNKNOWN_ERROR) {
+                        getStringResourceByName(context, e.errorCode.value) ?: e.message.orEmpty()
+                    } else {
+                        e.message.orEmpty()
+                    }
                 Toast.makeText(context, localizedMessage, Toast.LENGTH_SHORT).show()
                 viewModel.errorTextLiveData.postValue(localizedMessage)
             }
