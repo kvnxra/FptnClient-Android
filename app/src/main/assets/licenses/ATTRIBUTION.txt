@@ -1,0 +1,3 @@
+Material Symbols by Google, Apache-2.0, https://github.com/google/material-design-icons — SVG converted to Android vector drawable.
+Twemoji graphics by Twitter, Inc. and other contributors, maintained at https://github.com/jdecked/twemoji — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — SVG rendered to lossless WebP, no visual edits.
+See included upstream license texts and manifest for commit IDs.
