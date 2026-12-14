@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.ui.common.HtmlLinkText
+import org.fptn.vpn.ui.common.mirrorForRtl
 
 /**
  * All the dialogs `HomeScreen` can show, extracted out of it so its own composable body stays
@@ -113,14 +114,14 @@ fun BackgroundSetupDialog(
                     modifier = Modifier.padding(bottom = 14.dp),
                 )
                 SetupChecklistRow(
-                    icon = R.drawable.bell_ring_24,
+                    icon = R.drawable.fptn_ms_notifications,
                     title = stringResource(R.string.background_setup_notifications_title),
                     done = notificationsGranted,
                     onClick = onRequestNotifications,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 SetupChecklistRow(
-                    icon = R.drawable.eco_battery_24,
+                    icon = R.drawable.fptn_ms_battery_full,
                     title = stringResource(R.string.background_setup_battery_title),
                     description = stringResource(R.string.background_setup_battery_desc),
                     done = batteryGranted,
@@ -129,7 +130,7 @@ fun BackgroundSetupDialog(
                 if (isXiaomi) {
                     Spacer(modifier = Modifier.height(8.dp))
                     SetupChecklistRow(
-                        icon = R.drawable.ic_baseline_settings_24,
+                        icon = R.drawable.fptn_ms_settings,
                         title = stringResource(R.string.background_setup_pin_title),
                         description = stringResource(R.string.background_setup_pin_desc),
                         done = pinDone,
@@ -180,9 +181,9 @@ private fun SetupChecklistRow(
             }
         }
         Icon(
-            painter = painterResource(if (done) R.drawable.ic_check_16 else R.drawable.ic_outline_arrow_forward_ios_16),
+            painter = painterResource(if (done) R.drawable.fptn_ms_check else R.drawable.fptn_ms_chevron_right),
             contentDescription = null,
-            modifier = Modifier.size(16.dp),
+            modifier = if (done) Modifier.size(20.dp) else Modifier.size(20.dp).mirrorForRtl(),
         )
     }
 }
@@ -243,9 +244,9 @@ private fun ConnectFailedHelpRow(
     ) {
         Text(text = text, fontSize = 14.sp, modifier = Modifier.weight(1f))
         Icon(
-            painter = painterResource(R.drawable.ic_outline_arrow_forward_ios_16),
+            painter = painterResource(R.drawable.fptn_ms_chevron_right),
             contentDescription = null,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(20.dp).mirrorForRtl(),
         )
     }
 }

@@ -5,7 +5,7 @@
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="theme_amoled">AMOLED black</string>
+    <string name="theme_amoled">AMOLED</string>
     <string name="dynamic_colors">Dynamic colors</string>
     <string name="dynamic_colors_info">Use your wallpaper colors on Android 12 and later.</string>
     <string name="floating_navigation">Floating navigation bar</string>
@@ -19,4 +19,7 @@
     <string name="server_unreachable">Unreachable</string>
     <string name="server_censured">Restricted server</string>
     <string name="found_sni">Found SNI: %1$s</string>
+    <string name="show_share_action">Share button</string>
+    <string name="navigate_back">Back</string>
+    <string name="browser_profile">Browser profile</string>
 </resources>

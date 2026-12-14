@@ -19,6 +19,7 @@ data class Appearance(
     val dynamicColors: Boolean = true,
     val floatingNavigation: Boolean = true,
     val expressiveMotion: Boolean = true,
+    val showShareAction: Boolean = true,
 ) {
     fun isDark(systemDark: Boolean): Boolean =
         when (theme) {
@@ -42,6 +43,7 @@ class AppearanceStore(
             dynamicColors = preferences.getBoolean("dynamic_colors", true),
             floatingNavigation = preferences.getBoolean("floating_navigation", true),
             expressiveMotion = preferences.getBoolean("expressive_motion", true),
+            showShareAction = preferences.getBoolean("show_share_action", true),
         ),
     )
         private set
@@ -53,6 +55,7 @@ class AppearanceStore(
             .putBoolean("dynamic_colors", next.dynamicColors)
             .putBoolean("floating_navigation", next.floatingNavigation)
             .putBoolean("expressive_motion", next.expressiveMotion)
+            .putBoolean("show_share_action", next.showShareAction)
             .apply()
         value = next
     }

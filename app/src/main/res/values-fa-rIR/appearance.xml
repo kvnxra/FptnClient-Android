@@ -5,7 +5,7 @@
     <string name="theme_system">پیش‌فرض سیستم</string>
     <string name="theme_light">روشن</string>
     <string name="theme_dark">تیره</string>
-    <string name="theme_amoled">مشکی AMOLED</string>
+    <string name="theme_amoled">AMOLED</string>
     <string name="dynamic_colors">رنگ‌های پویا</string>
     <string name="dynamic_colors_info">در اندروید ۱۲ و بالاتر از رنگ‌های تصویر زمینه استفاده می‌شود.</string>
     <string name="floating_navigation">نوار پیمایش شناور</string>
@@ -19,4 +19,7 @@
     <string name="server_unreachable">در دسترس نیست</string>
     <string name="server_censured">سرور محدود</string>
     <string name="found_sni">SNI یافت شد: %1$s</string>
+    <string name="show_share_action">دکمهٔ اشتراک‌گذاری</string>
+    <string name="navigate_back">بازگشت</string>
+    <string name="browser_profile">نمایهٔ مرورگر</string>
 </resources>

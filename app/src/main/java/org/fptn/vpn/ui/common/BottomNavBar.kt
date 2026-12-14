@@ -9,6 +9,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.theme.LocalAppearance
@@ -25,10 +27,13 @@ internal enum class BarAction(
     val label: Int,
     val icon: Int,
 ) {
-    Home(R.string.menu_home, R.drawable.ic_baseline_home_24),
-    Settings(R.string.menu_settings, R.drawable.ic_baseline_settings_24),
-    Share(R.string.menu_share, R.drawable.ic_baseline_share_24),
+    Home(R.string.menu_home, R.drawable.fptn_ms_home),
+    Settings(R.string.menu_settings, R.drawable.fptn_ms_settings),
+    Share(R.string.menu_share, R.drawable.fptn_ms_share),
 }
+
+internal fun visibleActions(showShareAction: Boolean): List<BarAction> =
+    if (showShareAction) BarAction.entries else listOf(BarAction.Home, BarAction.Settings)
 
 internal class BarActions(
     private val isHome: Boolean,
@@ -72,8 +77,12 @@ fun BottomNavBar(
 ) {
     val density = LocalDensity.current
     if (WindowInsets.ime.getBottom(density) > 0) return
-    val floating = LocalAppearance.current.value.floatingNavigation
-    val showLabels = LocalConfiguration.current.screenWidthDp / density.fontScale >= 340
+    val appearance = LocalAppearance.current.value
+    val floating = appearance.floatingNavigation
+    val items = visibleActions(appearance.showShareAction)
+    val width = LocalConfiguration.current.screenWidthDp - if (floating) 32 else 0
+    val showAll = width / items.size / density.fontScale >= 96f
+    val palette = MaterialTheme.colorScheme
     val actions =
         BarActions(
             isHomeScreen,
@@ -87,25 +96,32 @@ fun BottomNavBar(
     NavigationBar(
         modifier =
             if (floating) {
-                modifier.padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(28.dp))
+                modifier.padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(32.dp))
             } else {
                 modifier
             },
         windowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        BarAction.entries.forEach { action ->
+        items.forEach { action ->
             val title = stringResource(action.label)
+            val selected = actions.selected(action)
             NavigationBarItem(
-                selected = actions.selected(action),
+                selected = selected,
+                colors =
+                    NavigationBarItemDefaults.colors(
+                        indicatorColor = palette.primaryContainer,
+                        selectedIconColor = palette.onPrimaryContainer,
+                        selectedTextColor = palette.primary,
+                    ),
                 enabled = actions.enabled(action),
                 onClick = { actions.click(action) },
                 icon = {
-                    Icon(painterResource(action.icon), if (showLabels) null else title, Modifier.size(24.dp))
+                    Icon(painterResource(action.icon), if (showAll || selected) null else title, Modifier.size(24.dp))
                 },
                 label =
-                    if (showLabels) {
-                        { Text(title) }
+                    if (showAll || selected) {
+                        { Text(title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center) }
                     } else {
                         null
                     },

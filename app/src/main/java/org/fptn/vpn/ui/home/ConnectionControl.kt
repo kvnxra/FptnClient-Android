@@ -6,13 +6,13 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -193,6 +193,11 @@ internal fun ConnectionControl(
         ) {
             drawPath(outline.path(size.minDimension / 2f), color = fill)
         }
-        Icon(painterResource(R.drawable.ic_power), stringResource(action), Modifier.size(72.dp), tint = foreground)
+        Icon(
+            painterResource(R.drawable.fptn_ms_power_settings_new),
+            stringResource(action),
+            Modifier.size(72.dp),
+            tint = foreground,
+        )
     }
 }

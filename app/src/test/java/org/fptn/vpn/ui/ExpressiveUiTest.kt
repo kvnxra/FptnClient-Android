@@ -3,11 +3,14 @@ package org.fptn.vpn.ui
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import org.fptn.vpn.R
 import org.fptn.vpn.enums.ConnectionState
 import org.fptn.vpn.ui.common.BarAction
 import org.fptn.vpn.ui.common.BarActions
+import org.fptn.vpn.ui.common.countryFlag
 import org.fptn.vpn.ui.common.displayServerInfo
 import org.fptn.vpn.ui.common.pastedToken
+import org.fptn.vpn.ui.common.visibleActions
 import org.fptn.vpn.ui.home.Silhouette
 import org.fptn.vpn.ui.home.silhouette
 import org.fptn.vpn.ui.theme.Appearance
@@ -91,6 +94,20 @@ class ExpressiveUiTest {
         assertEquals(3_000, Silhouette.Pending.periodMillis)
         assertEquals(24_000, Silhouette.Connected.periodMillis)
         listOf(Silhouette.Square, Silhouette.Waiting, Silhouette.Blocked).forEach { assertEquals(0, it.periodMillis) }
+    }
+
+    @Test
+    fun shareIsAnOptionalAction() {
+        assertTrue(Appearance().showShareAction)
+        assertEquals(BarAction.entries, visibleActions(true))
+        assertEquals(listOf(BarAction.Home, BarAction.Settings), visibleActions(false))
+    }
+
+    @Test
+    fun onlyShippedFlagsAreUsed() {
+        assertEquals(R.drawable.fptn_flag_de, countryFlag(" de "))
+        assertEquals(R.drawable.fptn_flag_in, countryFlag("in"))
+        for (invalid in listOf(null, "Auto", "", "ZZ", "deu")) assertNull(countryFlag(invalid))
     }
 
     @Test

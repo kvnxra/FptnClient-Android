@@ -34,7 +34,7 @@ import org.fptn.vpn.exception.ErrorCode
 import org.fptn.vpn.exception.PVNClientException
 import org.fptn.vpn.ui.common.BottomNavBar
 import org.fptn.vpn.ui.common.HtmlLinkText
-import org.fptn.vpn.ui.common.ScreenTitle
+import org.fptn.vpn.ui.common.PageHeader
 import org.fptn.vpn.ui.common.ShareDialog
 import org.fptn.vpn.ui.common.TokenField
 import org.fptn.vpn.ui.common.TonalCard
@@ -88,7 +88,7 @@ fun UpdateTokenScreen(
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ScreenTitle(stringResource(R.string.update_token_button))
+            PageHeader(stringResource(R.string.update_token_button))
             TonalCard { HtmlLinkText(stringResource(R.string.settings_token_info_html)) }
             TokenField(tokenText, errorText) { tokenText = it }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

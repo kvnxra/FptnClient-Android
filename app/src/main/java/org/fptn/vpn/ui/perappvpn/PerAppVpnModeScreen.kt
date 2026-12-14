@@ -50,9 +50,9 @@ import org.fptn.vpn.enums.PerAppVpnMode
 import org.fptn.vpn.ui.common.BottomNavBar
 import org.fptn.vpn.ui.common.HtmlLinkText
 import org.fptn.vpn.ui.common.MultilineTextInputDialog
+import org.fptn.vpn.ui.common.PageHeader
 import org.fptn.vpn.ui.common.RadioRow
 import org.fptn.vpn.ui.common.RowIcon
-import org.fptn.vpn.ui.common.ScreenTitle
 import org.fptn.vpn.ui.common.SectionTitle
 import org.fptn.vpn.ui.common.SettingsGroup
 import org.fptn.vpn.ui.common.SettingsRow
@@ -112,7 +112,7 @@ fun PerAppVpnModeScreen(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             item {
-                ScreenTitle(stringResource(R.string.per_app_vpn_settings_title))
+                PageHeader(stringResource(R.string.per_app_vpn_settings_title))
                 TonalCard { HtmlLinkText(stringResource(R.string.settings_per_app_russian_notice)) }
                 SectionTitle(stringResource(R.string.split_tunnel_title))
                 SettingsGroup {
@@ -158,7 +158,7 @@ fun PerAppVpnModeScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp),
                     shape = RoundedCornerShape(16.dp),
-                    leadingIcon = { RowIcon(R.drawable.ic_search_24) },
+                    leadingIcon = { RowIcon(R.drawable.fptn_ms_search) },
                     label = { Text(stringResource(R.string.search_apps_hint)) },
                 )
                 SettingsGroup(Modifier.padding(bottom = 8.dp)) {

@@ -46,7 +46,7 @@ import org.fptn.vpn.services.tile.FptnTileService
 import org.fptn.vpn.services.vpn.FptnService
 import org.fptn.vpn.ui.common.BottomNavBar
 import org.fptn.vpn.ui.common.MultilineTextInputDialog
-import org.fptn.vpn.ui.common.ScreenTitle
+import org.fptn.vpn.ui.common.PageHeader
 import org.fptn.vpn.ui.common.SectionTitle
 import org.fptn.vpn.ui.common.SettingsGroup
 import org.fptn.vpn.ui.common.SettingsRow
@@ -204,7 +204,7 @@ fun ExperimentalSettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            ScreenTitle(stringResource(R.string.experimental_features_label))
+            PageHeader(stringResource(R.string.experimental_features_label))
             SectionTitle(stringResource(R.string.orientation_settings_title))
             SettingsGroup {
                 SwitchRow(

@@ -1,5 +1,6 @@
 package org.fptn.vpn.ui.common
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -34,11 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.fptn.vpn.R
 
@@ -47,9 +53,37 @@ fun ScreenTitle(text: String) {
     Text(
         text,
         modifier = Modifier.padding(vertical = 8.dp).semantics { heading() },
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineLarge,
     )
 }
+
+@Composable
+fun PageHeader(
+    title: String,
+    backEnabled: Boolean = true,
+    action: @Composable (() -> Unit)? = null,
+) {
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconButton(onClick = { back?.onBackPressed() }, enabled = backEnabled) {
+            Icon(
+                painterResource(R.drawable.fptn_ms_arrow_back),
+                stringResource(R.string.navigate_back),
+                Modifier.mirrorForRtl(),
+            )
+        }
+        Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        action?.invoke()
+    }
+}
+
+@Composable
+internal fun Modifier.mirrorForRtl(): Modifier =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) scale(-1f, 1f) else this
 
 @Composable
 fun SectionTitle(text: String) {
@@ -106,15 +140,22 @@ fun SettingsRow(
     modifier: Modifier = Modifier,
     leading: @Composable (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
+    hasValue: Boolean = false,
+    selected: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val palette = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = if (selected) palette.primaryContainer else palette.surfaceContainer,
+        contentColor = if (selected) palette.onPrimaryContainer else palette.onSurface,
     ) {
         Row(
-            modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier
+                .fillMaxWidth()
+                .heightIn(
+                    min = if (hasValue) 72.dp else 56.dp,
+                ).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -142,15 +183,33 @@ fun ActionRow(
     enabled: Boolean = true,
     expanded: Boolean? = null,
     destructive: Boolean = false,
+    navigates: Boolean = !destructive && expanded == null,
 ) {
     SettingsRow(
+        hasValue = description != null,
         modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        leading = icon?.let { { RowIcon(it) } },
+        leading =
+            icon?.let {
+                {
+                    val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                    Icon(
+                        painterResource(it),
+                        null,
+                        Modifier.size(24.dp),
+                        tint = if (enabled) tint else tint.copy(alpha = 0.38f),
+                    )
+                }
+            },
         trailing = {
             if (expanded != null) {
-                RowIcon(R.drawable.ic_expand, Modifier.rotate(if (expanded) 180f else 0f))
-            } else if (!destructive) {
-                RowIcon(R.drawable.ic_outline_arrow_forward_ios_16, Modifier.size(16.dp))
+                RowIcon(R.drawable.fptn_ms_expand_more, Modifier.rotate(if (expanded) 180f else 0f))
+            } else if (navigates) {
+                Icon(
+                    painterResource(R.drawable.fptn_ms_chevron_right),
+                    null,
+                    Modifier.mirrorForRtl(),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
     ) {
@@ -176,6 +235,7 @@ fun SwitchRow(
     onLinkClick: (() -> Unit)? = null,
 ) {
     SettingsRow(
+        hasValue = description != null,
         modifier = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
         leading = icon?.let { { RowIcon(it) } },
         trailing = {
@@ -185,7 +245,7 @@ fun SwitchRow(
                 enabled = enabled,
                 thumbContent =
                     if (checked) {
-                        { Icon(painterResource(R.drawable.ic_check_16), null, Modifier.size(16.dp)) }
+                        { Icon(painterResource(R.drawable.fptn_ms_check), null, Modifier.size(16.dp)) }
                     } else {
                         null
                     },
@@ -221,12 +281,15 @@ fun RadioRow(
     enabled: Boolean = true,
     info: String? = null,
 ) {
+    val details = info?.takeUnless { it == label }
     SettingsRow(
+        selected = selected,
+        hasValue = details != null,
         modifier = Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect),
         leading = { RadioButton(selected, onClick = null, enabled = enabled) },
     ) {
-        Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f))
-        info?.let { SupportingText(it) }
+        Text(label, color = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.38f))
+        details?.let { SupportingText(it) }
     }
 }
 
@@ -237,10 +300,11 @@ fun <T> ChoiceRow(
     selected: T,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
+    @DrawableRes icon: Int? = null,
     enabled: Boolean = true,
 ) {
     var open by remember(enabled) { mutableStateOf(false) }
-    ActionRow(title, { open = true }, description = label(selected), enabled = enabled, expanded = open)
+    ActionRow(title, { open = true }, icon = icon, description = label(selected), enabled = enabled, expanded = open)
     if (open) {
         AppDialog(
             onDismissRequest = { open = false },

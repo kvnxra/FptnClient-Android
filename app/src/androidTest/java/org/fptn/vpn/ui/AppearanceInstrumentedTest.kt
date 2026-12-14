@@ -22,17 +22,24 @@ class AppearanceInstrumentedTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun onlyFourValuesSurviveReopeningPreferences() {
+    fun appearanceSurvivesReopeningAndUpgradesWithShareVisible() {
         val name = "appearance_test"
         val file = context.getSharedPreferences(name, Context.MODE_PRIVATE)
         try {
             file.edit().clear().commit()
             val store = AppearanceStore(file)
             assertEquals(Appearance(), store.value)
-            val changed = Appearance(ThemeMode.Amoled, false, false, false)
-            store.update(changed)
+            assertTrue(store.value.showShareAction)
+            file.edit().putString("theme", "Dark").commit()
+            val upgraded = AppearanceStore(file)
+            assertTrue(upgraded.value.showShareAction)
+            val changed = Appearance(ThemeMode.Amoled, false, false, false, showShareAction = false)
+            upgraded.update(changed)
             assertEquals(changed, AppearanceStore(file).value)
-            assertEquals(setOf("theme", "dynamic_colors", "floating_navigation", "expressive_motion"), file.all.keys)
+            assertEquals(
+                setOf("theme", "dynamic_colors", "floating_navigation", "expressive_motion", "show_share_action"),
+                file.all.keys,
+            )
             file.edit().putString("theme", "unknown").apply()
             assertEquals(ThemeMode.System, AppearanceStore(file).value.theme)
         } finally {

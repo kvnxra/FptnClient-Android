@@ -64,10 +64,10 @@ fun TokenField(
                     val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text
                     pastedToken(text)?.let { onChange(TextFieldValue(it, selection = TextRange(it.length))) }
                 }) {
-                    Icon(painterResource(R.drawable.ic_content_paste_24), stringResource(R.string.paste_button))
+                    Icon(painterResource(R.drawable.fptn_ms_content_paste), stringResource(R.string.paste_button))
                 }
                 IconButton(onClick = { onChange(TextFieldValue("")) }) {
-                    Icon(painterResource(R.drawable.ic_baseline_close_24), stringResource(R.string.clear_button))
+                    Icon(painterResource(R.drawable.fptn_ms_close), stringResource(R.string.clear_button))
                 }
             }
         },

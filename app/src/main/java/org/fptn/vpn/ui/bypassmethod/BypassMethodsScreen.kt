@@ -53,14 +53,14 @@ import org.fptn.vpn.services.tile.FptnTileService
 import org.fptn.vpn.ui.common.ActionRow
 import org.fptn.vpn.ui.common.BottomNavBar
 import org.fptn.vpn.ui.common.ChoiceRow
+import org.fptn.vpn.ui.common.PageHeader
 import org.fptn.vpn.ui.common.RadioRow
-import org.fptn.vpn.ui.common.ScreenTitle
 import org.fptn.vpn.ui.common.SectionTitle
+import org.fptn.vpn.ui.common.ServerRow
 import org.fptn.vpn.ui.common.SettingsGroup
 import org.fptn.vpn.ui.common.ShareDialog
 import org.fptn.vpn.ui.common.SupportingText
 import org.fptn.vpn.ui.common.TonalCard
-import org.fptn.vpn.ui.common.displayServerInfo
 
 private const val TAG = "BypassMethodsScreen"
 
@@ -216,7 +216,7 @@ fun BypassMethodsScreen(
                 .verticalScroll(scrollState)
                 .padding(16.dp),
         ) {
-            ScreenTitle(stringResource(R.string.bypass_methods_title))
+            PageHeader(stringResource(R.string.bypass_methods_title), backEnabled = !sniCheckingActive)
             SectionTitle(stringResource(R.string.connection_strategy_title))
             SettingsGroup(Modifier.selectableGroup()) {
                 ConnectionStrategy.entries.forEach { strategy ->
@@ -232,8 +232,7 @@ fun BypassMethodsScreen(
                 }
             }
 
-            SectionTitle(stringResource(R.string.bypass_methods_title))
-            SettingsGroup(Modifier.selectableGroup()) {
+            SettingsGroup(Modifier.padding(top = 24.dp).selectableGroup()) {
                 RadioRow(
                     label = stringResource(R.string.tls_handshake_obfuscation_radio_button_label),
                     selected = bypassMethod == BypassCensorshipMethod.TLS_OBFUSCATION,
@@ -256,7 +255,7 @@ fun BypassMethodsScreen(
             if (showSniSection) {
                 SettingsGroup(Modifier.padding(top = 24.dp)) {
                     ChoiceRow(
-                        title = stringResource(R.string.sni_reality_radio_button_label),
+                        title = stringResource(R.string.browser_profile),
                         items = SniSpoofingMode.entries,
                         selected = sniSpoofingMode,
                         label = { sniSpoofingModeLabel(it) },
@@ -265,8 +264,9 @@ fun BypassMethodsScreen(
                     )
                     ActionRow(
                         title = stringResource(R.string.your_current_sni),
-                        icon = R.drawable.ic_baseline_your_servers_24,
+                        icon = R.drawable.fptn_ms_public,
                         description = currentSni,
+                        navigates = false,
                         enabled = !sniCheckingActive,
                         onClick = { showEditSniDialog = true },
                     )
@@ -282,7 +282,7 @@ fun BypassMethodsScreen(
                     SupportingText("${stringResource(R.string.loaded_sni_label)} $sniCount")
                     if (sniCheckingActive) {
                         SupportingText(stringResource(R.string.server_label))
-                        Text(selectedCheckingServer.serverInfo.displayServerInfo())
+                        ServerRow(selectedCheckingServer)
                         SupportingText(stringResource(R.string.checking_current_sni))
                         Text(currentCheckingSni)
                         LinearProgressIndicator(

@@ -31,7 +31,7 @@ fun ServerDropdown(
     SettingsGroup(modifier) {
         SettingsRow(
             modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClickLabel = title) { open = true },
-            trailing = { RowIcon(R.drawable.ic_expand) },
+            trailing = { RowIcon(R.drawable.fptn_ms_expand_more) },
         ) {
             SupportingText(title)
             ServerRow(selected, Modifier.fillMaxWidth())

@@ -110,39 +110,29 @@ fun SettingsScreen(
                 ActionRow(
                     title = stringResource(R.string.appearance),
                     description = stringResource(LocalAppearance.current.value.theme.label),
-                    icon = R.drawable.ic_palette,
+                    icon = R.drawable.fptn_ms_palette,
                     onClick = onNavigateAppearance,
                 )
-            }
-
-            SectionTitle(stringResource(R.string.account))
-            SettingsGroup {
                 ActionRow(
-                    icon = R.drawable.ic_baseline_update_24,
+                    icon = R.drawable.fptn_ms_key,
                     title = stringResource(R.string.update_token_button),
                     onClick = onNavigateUpdateToken,
                 )
-                SettingsRow { HtmlLinkText(stringResource(R.string.settings_token_info_html)) }
             }
-
-            SectionTitle(stringResource(R.string.connection_settings))
-            SettingsGroup {
+            SettingsGroup(Modifier.padding(top = 24.dp)) {
                 ActionRow(
-                    icon = R.drawable.ic_logo_24,
+                    icon = R.drawable.fptn_ms_shield,
                     title = stringResource(R.string.bypass_methods_title),
-                    description = stringResource(R.string.bypass_methods_info),
                     onClick = onNavigateBypassMethods,
                 )
                 ActionRow(
-                    icon = R.drawable.ic_per_app_vpn_mode,
+                    icon = R.drawable.fptn_ms_alt_route,
                     title = stringResource(R.string.per_app_vpn_settings_title),
-                    description = stringResource(R.string.per_app_vpn_mode_info),
                     onClick = onNavigatePerAppVpnMode,
                 )
                 ActionRow(
-                    icon = R.drawable.ic_experimental_features_24,
+                    icon = R.drawable.fptn_ms_tune,
                     title = stringResource(R.string.experimental_features_label),
-                    description = stringResource(R.string.experimental_features_info),
                     onClick = onNavigateExperimentalSettings,
                 )
             }
@@ -150,27 +140,27 @@ fun SettingsScreen(
             SectionTitle(stringResource(R.string.required_permissions))
             SettingsGroup {
                 SwitchRow(
-                    icon = R.drawable.eco_battery_24,
+                    icon = R.drawable.fptn_ms_battery_full,
                     text = stringResource(R.string.battery_optimization_request_dialog_title),
                     checked = batteryOptimizationGranted,
                     onCheckedChange = { if (!batteryOptimizationGranted) showBatteryOptimizationDialog = true },
                 )
                 SwitchRow(
-                    icon = R.drawable.cloud_back_up_24,
+                    icon = R.drawable.fptn_ms_data_usage,
                     text = stringResource(R.string.background_data_request_dialog_title),
                     checked = backgroundDataGranted,
                     onCheckedChange = { if (!backgroundDataGranted) showBackgroundDataDialog = true },
                 )
             }
 
-            SectionTitle(stringResource(R.string.logs))
-            SettingsGroup {
+            SettingsGroup(Modifier.padding(top = 24.dp)) {
                 ActionRow(
+                    icon = R.drawable.fptn_ms_article,
                     title = stringResource(R.string.logs),
-                    description = stringResource(R.string.view_and_copy_application_logs),
                     onClick = onNavigateLogs,
                 )
                 ChoiceRow(
+                    icon = R.drawable.fptn_ms_terminal,
                     title = stringResource(R.string.log_level_title),
                     items = AppLogLevel.entries,
                     selected = logLevel,
@@ -183,6 +173,7 @@ fun SettingsScreen(
                     },
                 )
                 ActionRow(
+                    icon = R.drawable.fptn_ms_delete,
                     title = stringResource(R.string.clear_logs_button),
                     onClick = { showClearLogsConfirm = true },
                     destructive = true,
@@ -190,9 +181,8 @@ fun SettingsScreen(
             }
             SettingsGroup(Modifier.padding(top = 24.dp)) {
                 ActionRow(
-                    icon = R.drawable.cloud_back_up_24,
+                    icon = R.drawable.fptn_ms_cloud_upload,
                     title = stringResource(R.string.backups_title),
-                    description = stringResource(R.string.backups_info),
                     onClick = onNavigateBackup,
                 )
             }
@@ -201,10 +191,10 @@ fun SettingsScreen(
             SettingsGroup {
                 SettingsRow {
                     SupportingText(appVersion)
-                    HtmlLinkText(stringResource(R.string.info_message_html), bold = true)
+                    HtmlLinkText(stringResource(R.string.info_message_html), bold = false)
                 }
                 ActionRow(
-                    icon = R.drawable.ic_sponsors_update_24,
+                    icon = R.drawable.fptn_ms_favorite,
                     title = stringResource(R.string.sponsors_text),
                     expanded = sponsorsExpanded,
                     onClick = { sponsorsExpanded = !sponsorsExpanded },
@@ -215,7 +205,7 @@ fun SettingsScreen(
             }
             SettingsGroup(Modifier.padding(top = 24.dp)) {
                 ActionRow(
-                    icon = R.drawable.ic_baseline_logout_24,
+                    icon = R.drawable.fptn_ms_logout,
                     title = stringResource(R.string.logout_button),
                     destructive = true,
                     onClick = { showLogoutConfirm = true },

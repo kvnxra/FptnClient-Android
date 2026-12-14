@@ -5,7 +5,7 @@
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
-    <string name="theme_amoled">Чёрная AMOLED</string>
+    <string name="theme_amoled">AMOLED</string>
     <string name="dynamic_colors">Динамические цвета</string>
     <string name="dynamic_colors_info">Использовать цвета обоев на Android 12 и новее.</string>
     <string name="floating_navigation">Плавающая панель навигации</string>
@@ -19,4 +19,7 @@
     <string name="server_unreachable">Недоступен</string>
     <string name="server_censured">Сервер с ограничениями</string>
     <string name="found_sni">Найден SNI: %1$s</string>
+    <string name="show_share_action">Кнопка «Поделиться»</string>
+    <string name="navigate_back">Назад</string>
+    <string name="browser_profile">Профиль браузера</string>
 </resources>

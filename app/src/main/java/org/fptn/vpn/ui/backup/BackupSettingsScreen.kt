@@ -32,7 +32,7 @@ import com.elvishew.xlog.XLog
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.ui.common.BottomNavBar
-import org.fptn.vpn.ui.common.ScreenTitle
+import org.fptn.vpn.ui.common.PageHeader
 import org.fptn.vpn.ui.common.SectionTitle
 import org.fptn.vpn.ui.common.ShareDialog
 import org.fptn.vpn.ui.common.SupportingText
@@ -79,7 +79,7 @@ fun BackupSettingsScreen(
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            ScreenTitle(stringResource(R.string.backups_title))
+            PageHeader(stringResource(R.string.backups_title))
             SectionTitle(stringResource(R.string.backup_save_title))
             TonalCard {
                 SupportingText(stringResource(R.string.backup_save_description))
