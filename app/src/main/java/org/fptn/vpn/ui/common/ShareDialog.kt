@@ -20,7 +20,6 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.common.BitMatrix
 import org.fptn.vpn.R
-import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.utils.startIfResolvable
 
 @Composable

@@ -3,6 +3,7 @@ package org.fptn.vpn.ui
 import android.content.Intent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
+import org.fptn.vpn.ui.navigation.AppRoute
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -19,7 +20,7 @@ abstract class ComposeUiTest {
     fun launchHost() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val intent =
-            Intent(instrumentation.targetContext, MainActivity::class.java)
+            MainActivity.intentForRoute(instrumentation.targetContext, AppRoute.LOGIN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         activity = instrumentation.startActivitySync(intent) as MainActivity
     }
