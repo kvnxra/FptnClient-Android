@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.net.VpnService
@@ -17,28 +16,19 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -54,72 +44,43 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.fptn.vpn.R
 import org.fptn.vpn.database.entity.ServerEntity
 import org.fptn.vpn.enums.ConnectionState
+import org.fptn.vpn.exception.ErrorCode
 import org.fptn.vpn.services.snichecker.SniCheckerService
 import org.fptn.vpn.services.snichecker.SniCheckerServiceState
 import org.fptn.vpn.services.tile.FptnTileService
 import org.fptn.vpn.services.vpn.FptnService
 import org.fptn.vpn.services.vpn.FptnServiceState
 import org.fptn.vpn.ui.common.BottomNavBar
+import org.fptn.vpn.ui.common.RowIcon
 import org.fptn.vpn.ui.common.ServerDropdown
 import org.fptn.vpn.ui.common.ShareDialog
+import org.fptn.vpn.ui.common.SupportingText
+import org.fptn.vpn.ui.common.TonalCard
+import org.fptn.vpn.ui.common.displayServerInfo
 import org.fptn.vpn.ui.common.findActivity
-import org.fptn.vpn.ui.common.legacyDrawableBackground
-import org.fptn.vpn.ui.theme.White
-import org.fptn.vpn.ui.theme.Yellow
 import org.fptn.vpn.utils.PermissionsUtils
 import org.fptn.vpn.utils.SharedPrefUtils
 import org.fptn.vpn.utils.startIfResolvable
-import org.fptn.vpn.exception.ErrorCode
-import androidx.core.net.toUri
 
 private const val TOKEN_MAX_AGE_MS = 14L * 24 * 60 * 60 * 1000
 private const val TOKEN_STALE_AGE_MS = 3L * 24 * 60 * 60 * 1000
 private const val CONNECT_FAILURES_BEFORE_HELP = 2
 
-// Matches home_layout.xml's `app:layout_constraintVertical_bias="0.38"` on the connect button,
-// which is constant — it does not vary by screen height.
-private const val CONNECT_BUTTON_VERTICAL_BIAS = 0.38f
-
-// In landscape the available height is much smaller, so the same bias would leave no room for
-// the status text / server dropdown / traffic card below the button — pin the button near the
-// top instead.
-private const val CONNECT_BUTTON_VERTICAL_BIAS_LANDSCAPE = 0f
-
-/**
- * Compose port of the legacy `HomeActivity` / `home_layout.xml`. Reuses [HomeActivityViewModel]
- * unchanged. The connect button's vertical position (originally a ConstraintLayout bias against
- * the parent, independent of its siblings) is reproduced with a top spacer sized via
- * [CONNECT_BUTTON_VERTICAL_BIAS] against the actually measured available height, rather than
- * pulled in via `constraintlayout-compose`, matching how every other ported screen in this app
- * favors plain Compose layout primitives over new layout dependencies. Because the timer block
- * above the button is always composed (see below), its measured height is subtracted from the
- * spacer so the button itself still lands at the same bias-determined position regardless of
- * connection state, matching the original where the timer's GONE/visible height never affected
- * the button (its constraints ran straight to the parent, not through the timer). Similarly the
- * traffic card no longer stretches to fill the remaining space down to the bottom nav — it just
- * wraps its content, which reads the same in practice since the card was always top-aligned
- * within that space unless the (rarely toggled) speed chart was showing.
- */
 @Composable
 fun HomeScreen(
     onNavigateSettings: () -> Unit,
@@ -408,160 +369,76 @@ fun HomeScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .legacyDrawableBackground(R.drawable.application_background)
-                // Excludes the bottom side deliberately: BottomNavBar consumes the navigation-bar
-                // inset itself so its background reaches the real screen edge instead of floating
-                // above it with the screen background showing through underneath (see
-                // BottomNavBar's window insets listener).
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-        ) {
-            if (showPermissionWarning) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RowIcon(R.drawable.ic_logo)
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
+                }
+                if (showPermissionWarning) {
+                    FilledTonalButton(
+                        onClick = {
                             connectAfterBackgroundSetup = false
                             visitedPin = false
                             showBackgroundSetupDialog = true
-                        }
-                        .padding(8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.warning),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.permission_warning_text),
-                        color = White,
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(start = 6.dp),
-                    )
-                }
-            }
-
-            BoxWithConstraints(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(10.dp),
-            ) {
-                val availableHeight = maxHeight
-                val buttonSize = dimensionResource(R.dimen.toggle_button_size)
-                val density = LocalDensity.current
-                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-                val verticalBias =
-                    if (isLandscape) CONNECT_BUTTON_VERTICAL_BIAS_LANDSCAPE else CONNECT_BUTTON_VERTICAL_BIAS
-                // Always composed (never conditionally removed) so it reserves the same layout
-                // space whether shown or not — otherwise the button below would jump down by the
-                // timer's height the moment it appears on connect. The legacy ConstraintLayout
-                // avoided this because the button's position came from its own bias against the
-                // parent, independent of the timer view above it; here the timer's measured
-                // height is subtracted from the spacer below instead, so the button still lands
-                // at the same bias-determined position either way.
-                var timerHeight by remember { mutableStateOf(0.dp) }
-                val spacerHeight = ((availableHeight - buttonSize) * verticalBias - timerHeight)
-                    .coerceAtLeast(0.dp)
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    Spacer(modifier = Modifier.height(spacerHeight))
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .alpha(if (showConnectedUi) 1f else 0f)
-                            .then(if (showConnectedUi) Modifier else Modifier.semantics { hideFromAccessibility() })
-                            .onSizeChanged { size -> timerHeight = with(density) { size.height.toDp() } },
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
-                        Text(text = stringResource(R.string.connection_time), color = White)
-                        Text(text = timerText, color = White, modifier = Modifier.padding(bottom = 4.dp))
-                    }
-
-                    Image(
-                        painter = painterResource(if (activeState) R.drawable.toggle_button_on else R.drawable.toggle_button_off),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(buttonSize)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                            ) { onToggleConnectClick() },
-                    )
-
-                    Text(
-                        text = statusText,
-                        color = Yellow,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
-                    )
-
-                    if (showConnectedUi) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(bottom = 6.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.server_label),
-                                color = White,
-                                modifier = Modifier.padding(end = 5.dp)
-                            )
-                            Text(text = connectedServerInfo.orEmpty(), color = White, maxLines = 2)
-                        }
-                    } else {
-                        ServerDropdown(
-                            servers = serverEntities,
-                            selected = selectedServer,
-                            onSelect = { selectedServer = it },
-                            enabled = !activeState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 36.dp)
-                                .padding(top = 16.dp),
-                        )
-                    }
-
-                    if (showConnectedUi) {
-                        TrafficCard(
-                            downloadSpeed = downloadSpeed,
-                            uploadSpeed = uploadSpeed,
-                            downloadTraffic = downloadTraffic,
-                            uploadTraffic = uploadTraffic,
-                            showChart = showTrafficChart,
-                            speedSample = speedSample,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                        )
+                        Text(stringResource(R.string.permission_warning_text), textAlign = TextAlign.Center)
                     }
                 }
+                ConnectionControl(connectionState, isResumed, ::onToggleConnectClick)
+                Text(
+                    text = statusText,
+                    style = MaterialTheme.typography.headlineLarge,
+                    textAlign = TextAlign.Center,
+                    color = if (connectionState == ConnectionState.BLOCKED || serviceState.exception != null) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                if (showConnectedUi) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        SupportingText(stringResource(R.string.connection_time))
+                        Text(timerText, style = MaterialTheme.typography.titleLarge)
+                    }
+                    TonalCard {
+                        SupportingText(stringResource(R.string.server_label))
+                        Text(connectedServerInfo.orEmpty().displayServerInfo(), style = MaterialTheme.typography.titleMedium)
+                    }
+                    TrafficCard(
+                        downloadSpeed = downloadSpeed,
+                        uploadSpeed = uploadSpeed,
+                        downloadTraffic = downloadTraffic,
+                        uploadTraffic = uploadTraffic,
+                        showChart = showTrafficChart,
+                        speedSample = speedSample,
+                    )
+                } else {
+                    ServerDropdown(
+                        servers = serverEntities,
+                        selected = selectedServer,
+                        onSelect = { selectedServer = it },
+                        enabled = !activeState,
+                    )
+                }
             }
-
-            BottomNavBar(
-                isHomeScreen = true,
-                isSettingsScreen = false,
-                onNavigateHome = {},
-                onNavigateSettings = onNavigateSettings,
-                onShare = { showShareDialog = true },
-                settingsEnabled = !activeState,
-            )
+            SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 56.dp),
+        BottomNavBar(
+            isHomeScreen = true,
+            isSettingsScreen = false,
+            onNavigateHome = {},
+            onNavigateSettings = onNavigateSettings,
+            onShare = { showShareDialog = true },
+            settingsEnabled = !activeState,
         )
     }
 
@@ -664,4 +541,3 @@ private fun openBatteryOptimizationSettings(context: Context) {
         PermissionsUtils.openMiuiBackgroundSettings(context)
     }
 }
-

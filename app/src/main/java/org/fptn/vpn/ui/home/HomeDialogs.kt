@@ -1,5 +1,6 @@
 package org.fptn.vpn.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.common.AppDialog
 import org.fptn.vpn.ui.common.HtmlLinkText
-import org.fptn.vpn.ui.common.legacyDrawableBackground
 
 /**
  * All the dialogs `HomeScreen` can show, extracted out of it so its own composable body stays
@@ -143,7 +145,8 @@ private fun SetupChecklistRow(icon: Int, title: String, description: String? = n
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .legacyDrawableBackground(R.drawable.round_settings_back_white10_20)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
             .padding(12.dp),
@@ -199,7 +202,8 @@ private fun ConnectFailedHelpRow(text: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .legacyDrawableBackground(R.drawable.round_settings_back_white10_20)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
             .padding(12.dp),

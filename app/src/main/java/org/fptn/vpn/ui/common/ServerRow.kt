@@ -1,107 +1,62 @@
 package org.fptn.vpn.ui.common
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.fptn.vpn.R
 import org.fptn.vpn.database.entity.ServerEntity
-import org.fptn.vpn.ui.theme.Primary
-import org.fptn.vpn.utils.CountryFlags
 
-/**
- * Compose port of `ServerEntityAdapter`'s row (`home_list_recycler_server_item.xml`): a real
- * server gets a flag emoji, name, an optional censored icon, and (once pinged) a ping line below
- * (colored emoji + "Nms", "---  ---  ---" for unreachable) — two lines tall. The "Auto"
- * pseudo-server has no second line, so its logo and label are enlarged instead, making its single
- * line match a pinged real server's total two-line height rather than leaving dead space below.
- */
-@Composable
-fun ServerRow(server: ServerEntity, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 3.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (server.IsAuto()) {
-                Box(modifier = Modifier.size(width = 40.dp, height = 62.dp), contentAlignment = Alignment.Center) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_logo),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(Primary),
-                        modifier = Modifier.size(40.dp),
-                    )
-                }
-                Text(
-                    text = server.name,
-                    color = Primary,
-                    fontSize = 22.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 5.dp),
-                )
-                return@Row
-            }
-            Box(modifier = Modifier.size(width = 32.dp, height = 38.dp), contentAlignment = Alignment.Center) {
-                val flag = CountryFlags.getCountryFlagByCountryCode(server.countryCode)
-                if (!flag.isNullOrEmpty()) {
-                    Text(text = flag, fontSize = 20.sp, textAlign = TextAlign.Center)
-                }
-            }
-            Text(
-                text = server.name,
-                color = Primary,
-                fontSize = 16.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 5.dp),
-            )
-            if (server.isCensured) {
-                Image(
-                    painter = painterResource(R.drawable.ic_logo),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(Primary),
-                    modifier = Modifier
-                        .padding(start = 4.dp, end = 20.dp)
-                        .size(40.dp),
-                )
-            }
-        }
-        val ping = if (server.IsAuto()) 0L else server.pingMs
-        if (ping != 0L) {
-            Row(modifier = Modifier.padding(start = 38.dp)) {
-                if (ping > 0) {
-                    Text(text = pingEmoji(ping), fontSize = 11.sp, modifier = Modifier.padding(end = 8.dp))
-                    Text(text = "${ping}ms", color = Primary, fontSize = 12.sp)
-                } else {
-                    Text(text = "---  ---  ---", color = Primary, fontSize = 12.sp)
-                }
-            }
-        }
-    }
+// ServerEntity appends a regional indicator pair. Keep the country information even
+// on devices whose system font cannot render flags.
+internal fun String.displayServerInfo(): String {
+    val end = length
+    if (end < 5 || this[end - 5] != ' ') return this
+    val first = codePointAt(end - 4)
+    val second = codePointAt(end - 2)
+    val regional = 0x1F1E6..0x1F1FF
+    if (first !in regional || second !in regional) return this
+    return dropLast(4) + ('A' + (first - regional.first)) + ('A' + (second - regional.first))
 }
 
-private fun pingEmoji(ping: Long): String = when {
-    ping < 150 -> "🟢"
-    ping < 200 -> "🟡"
-    ping < 300 -> "🟠"
-    else -> "🔴"
+@Composable
+fun ServerRow(server: ServerEntity, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (server.IsAuto()) RowIcon(R.drawable.ic_logo)
+        Column(Modifier.weight(1f)) {
+            Text(server.serverInfo.displayServerInfo(), style = MaterialTheme.typography.titleMedium)
+            if (!server.IsAuto() && server.pingMs != 0L) {
+                val ping = server.pingMs
+                val colors = MaterialTheme.colorScheme
+                val color = when {
+                    ping < 0 || ping >= 300 -> colors.error
+                    ping < 150 -> colors.primary
+                    ping < 200 -> colors.secondary
+                    else -> colors.tertiary
+                }
+                Text(
+                    text = if (ping > 0) stringResource(R.string.server_ping, ping) else stringResource(R.string.server_unreachable),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = color,
+                )
+            }
+        }
+        if (!server.IsAuto() && server.isCensured) {
+            Icon(
+                painterResource(R.drawable.ic_logo),
+                stringResource(R.string.server_censured),
+                Modifier.size(24.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
 }
