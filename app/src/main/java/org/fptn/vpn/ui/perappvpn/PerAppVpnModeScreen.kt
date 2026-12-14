@@ -5,30 +5,23 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,40 +30,39 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.elvishew.xlog.XLog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.fptn.vpn.R
 import org.fptn.vpn.enums.PerAppVpnMode
 import org.fptn.vpn.ui.common.BottomNavBar
 import org.fptn.vpn.ui.common.HtmlLinkText
-import org.fptn.vpn.ui.common.LinkifiedText
 import org.fptn.vpn.ui.common.MultilineTextInputDialog
+import org.fptn.vpn.ui.common.RadioRow
+import org.fptn.vpn.ui.common.RowIcon
+import org.fptn.vpn.ui.common.ScreenTitle
+import org.fptn.vpn.ui.common.SectionTitle
+import org.fptn.vpn.ui.common.SettingsGroup
+import org.fptn.vpn.ui.common.SettingsRow
 import org.fptn.vpn.ui.common.ShareDialog
-import org.fptn.vpn.ui.common.legacyDrawableBackground
-import org.fptn.vpn.ui.theme.Gray
-import org.fptn.vpn.ui.theme.TealAccent
-import org.fptn.vpn.ui.theme.White
+import org.fptn.vpn.ui.common.SwitchRow
+import org.fptn.vpn.ui.common.TonalCard
 import org.fptn.vpn.utils.SharedPrefUtils
 
 private const val TAG = "PerAppVpnModeScreen"
 
-/**
- * Compose port of the legacy `PerAppVpnModeActivity` / `settings_per_app_vpnmode_layout.xml`.
- * Reuses [PerAppVpnModeViewModel] unchanged; the search/sort/toggle logic that used to live in
- * `AppInfoListAdapter` is reproduced here since a RecyclerView adapter has no Compose analogue.
- */
 @Composable
 fun PerAppVpnModeScreen(
     onNavigateHome: () -> Unit,
@@ -112,71 +104,21 @@ fun PerAppVpnModeScreen(
         viewModel.saveSelectedApps()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .legacyDrawableBackground(R.drawable.application_background)
-            // Excludes the bottom side deliberately: BottomNavBar consumes the navigation-bar
-            // inset itself so its background reaches the real screen edge instead of floating
-            // above it with the screen background showing through underneath (see
-            // BottomNavBar's window insets listener).
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Image(
-                painter = painterResource(R.drawable.ic_per_app_vpn_mode),
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(top = 30.dp)
-                    .size(80.dp),
-            )
-            Text(
-                text = stringResource(R.string.per_app_vpn_settings_title),
-                color = White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-            )
-            HtmlLinkText(
-                html = stringResource(R.string.settings_per_app_russian_notice),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                color = Gray,
-                fontSize = 12.sp,
-            )
-
-            // Split tunneling card
-            SettingsCard {
-                Text(
-                    text = stringResource(R.string.split_tunnel_title),
-                    color = White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 4.dp, start = 4.dp),
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    LinkifiedText(
+            item {
+                ScreenTitle(stringResource(R.string.per_app_vpn_settings_title))
+                TonalCard { HtmlLinkText(stringResource(R.string.settings_per_app_russian_notice)) }
+                SectionTitle(stringResource(R.string.split_tunnel_title))
+                SettingsGroup {
+                    SwitchRow(
                         text = stringResource(R.string.split_tunnel_enable),
                         linkText = stringResource(R.string.split_tunnel_enable_link),
                         onLinkClick = { showSplitTunnelDialog = true },
-                        color = White,
-                        fontSize = 14.sp,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
                         checked = splitTunnelEnabled,
                         onCheckedChange = {
                             splitTunnelEnabled = it
@@ -185,31 +127,10 @@ fun PerAppVpnModeScreen(
                     )
                 }
             }
-
-            // Per-app VPN method card
-            SettingsCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_logo_24),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(start = 4.dp, end = 12.dp)
-                            .size(32.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.per_app_vpn_mode_title),
-                        color = White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 8.dp, end = 12.dp, top = 8.dp)
-                        .selectableGroup(),
-                ) {
-                    PerAppVpnModeRadioRow(
+            item {
+                SectionTitle(stringResource(R.string.per_app_vpn_mode_title))
+                SettingsGroup(Modifier.selectableGroup()) {
+                    RadioRow(
                         label = stringResource(R.string.only_allowed_apps_mode_radio_button_label),
                         info = stringResource(R.string.only_allowed_radio_button_label_additional_info),
                         selected = mode == PerAppVpnMode.ONLY_ALLOWED,
@@ -218,7 +139,7 @@ fun PerAppVpnModeScreen(
                             viewModel.setPerAppVpnMode(PerAppVpnMode.ONLY_ALLOWED)
                         },
                     )
-                    PerAppVpnModeRadioRow(
+                    RadioRow(
                         label = stringResource(R.string.disallowed_apps_radio_button_label),
                         info = stringResource(R.string.disallowed_apps_radio_button_label_additional_info),
                         selected = mode == PerAppVpnMode.EXCEPT_DISALLOWED,
@@ -229,44 +150,19 @@ fun PerAppVpnModeScreen(
                     )
                 }
             }
-
-            // Select apps list card (legacy quirk: this is always shown, never hidden, in any mode)
-            SettingsCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_search_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        singleLine = true,
-                        textStyle = TextStyle(color = White, fontSize = 14.sp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 6.dp),
-                        decorationBox = { inner ->
-                            if (searchQuery.isEmpty()) {
-                                Text(stringResource(R.string.search_apps_hint), color = Gray, fontSize = 14.sp)
-                            }
-                            inner()
-                        },
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    leadingIcon = { RowIcon(R.drawable.ic_search_24) },
+                    label = { Text(stringResource(R.string.search_apps_hint)) },
+                )
+                SettingsGroup(Modifier.padding(bottom = 8.dp)) {
+                    SwitchRow(
                         text = stringResource(R.string.show_system_apps_label),
-                        color = Gray,
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
                         checked = showSystemApps,
                         onCheckedChange = {
                             showSystemApps = it
@@ -274,16 +170,19 @@ fun PerAppVpnModeScreen(
                         },
                     )
                 }
-
-                if (apps.isEmpty()) {
+            }
+            if (apps.isEmpty()) {
+                item {
                     Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
-                } else {
-                    LazyColumn(modifier = Modifier.fillMaxWidth().height(400.dp)) {
-                        items(displayApps, key = { it.packageName }) { app ->
-                            AppRow(app = app, mode = mode, onToggle = { onToggle(app) })
-                        }
+                }
+            } else {
+                itemsIndexed(displayApps, key = { _, app -> app.packageName }) { index, app ->
+                    val top = if (index == 0) 24.dp else 8.dp
+                    val bottom = if (index == displayApps.lastIndex) 24.dp else 8.dp
+                    Box(Modifier.clip(RoundedCornerShape(top, top, bottom, bottom))) {
+                        AppRow(app, mode) { onToggle(app) }
                     }
                 }
             }
@@ -321,39 +220,6 @@ private fun isActive(app: AppInfo, mode: PerAppVpnMode): Boolean = when {
 }
 
 @Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-            .legacyDrawableBackground(R.drawable.round_settings_back_white10_20)
-            .padding(10.dp),
-        content = { content() },
-    )
-}
-
-@Composable
-private fun PerAppVpnModeRadioRow(label: String, info: String, selected: Boolean, onSelect: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onSelect)
-            .padding(top = 3.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = selected, onClick = onSelect)
-            Text(text = label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = White)
-        }
-        Text(
-            text = info,
-            color = Gray,
-            fontSize = 12.sp,
-            modifier = Modifier.padding(start = 30.dp),
-        )
-    }
-}
-
-@Composable
 private fun AppRow(app: AppInfo, mode: PerAppVpnMode, onToggle: () -> Unit) {
     val forcedExcluded = app.isForcedExcluded
     val checked = when {
@@ -362,37 +228,21 @@ private fun AppRow(app: AppInfo, mode: PerAppVpnMode, onToggle: () -> Unit) {
         mode == PerAppVpnMode.EXCEPT_DISALLOWED -> app.isDisallowed
         else -> false
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val icon = remember(app.packageName) { app.icon?.toBitmapCompat() }
-        if (icon != null) {
-            Image(
-                bitmap = icon.asImageBitmap(),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-            )
-        } else {
-            Spacer(modifier = Modifier.size(32.dp))
-        }
-        Text(
-            text = app.label,
-            color = if (forcedExcluded) TealAccent else White,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 10.dp),
-        )
-        Switch(
-            checked = checked,
-            onCheckedChange = { onToggle() },
-            enabled = !forcedExcluded,
-        )
+    val icon by produceState<Bitmap?>(null, app.icon) {
+        value = withContext(Dispatchers.Default) { app.icon?.toBitmapCompat() }
     }
+    SettingsRow(
+        modifier = Modifier.toggleable(
+            value = checked,
+            enabled = !forcedExcluded,
+            role = Role.Switch,
+            onValueChange = { onToggle() },
+        ),
+        leading = {
+            icon?.let { Image(it.asImageBitmap(), null, Modifier.size(32.dp)) } ?: Spacer(Modifier.size(32.dp))
+        },
+        trailing = { Switch(checked = checked, onCheckedChange = null, enabled = !forcedExcluded) },
+    ) { Text(app.label) }
 }
 
 private fun Drawable.toBitmapCompat(): Bitmap {

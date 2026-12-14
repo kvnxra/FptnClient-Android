@@ -3,38 +3,37 @@ package org.fptn.vpn.ui.logs
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.TextToolbar
@@ -42,28 +41,18 @@ import androidx.compose.ui.platform.TextToolbarStatus
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.io.File
 import org.fptn.vpn.R
 import org.fptn.vpn.ui.common.BottomNavBar
-import org.fptn.vpn.ui.common.LegacyPillButton
 import org.fptn.vpn.ui.common.ShareDialog
-import org.fptn.vpn.ui.common.legacyDrawableBackground
-import org.fptn.vpn.ui.theme.Primary
-import org.fptn.vpn.ui.theme.White
 import org.fptn.vpn.utils.startIfResolvable
-import java.io.File
 
 private const val LOAD_MORE_INDEX_THRESHOLD = 2
 
-/**
- * Compose port of the legacy `LogsActivity` / `logs_layout.xml`, extended into a `kubectl logs`
- * style pager: opens on the newest lines, scrolling up fetches further history a page at a time,
- * and scrolling back down to the end picks up whatever was appended since (see [LogsViewModel]).
- */
 @Composable
 fun LogsScreen(
     onNavigateHome: () -> Unit,
@@ -118,38 +107,27 @@ fun LogsScreen(
         }.collect { atBottom -> if (atBottom) viewModel.loadNewer() }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .legacyDrawableBackground(R.drawable.application_background)
-            // Excludes the bottom side deliberately: BottomNavBar consumes the navigation-bar
-            // inset itself so its background reaches the real screen edge instead of floating
-            // above it with the screen background showing through underneath (see
-            // BottomNavBar's window insets listener).
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_logo_24),
-            contentDescription = null,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 30.dp)
-                .size(80.dp),
-        )
-
-        Text(
-            text = stringResource(R.string.logs),
-            color = White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 10.dp, bottom = 8.dp),
-        )
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.logs),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            IconButton(
+                onClick = { sendLogFile(context, content?.file) },
+                enabled = content?.file != null,
+            ) {
+                Icon(painterResource(R.drawable.ic_baseline_share_24), stringResource(R.string.send_log_file))
+            }
+        }
 
         val centeredModifier = Modifier.weight(1f)
         when (val state = uiState) {
-            LogsUiState.Loading -> CenteredMessage(centeredModifier) { CircularProgressIndicator(color = White) }
+            LogsUiState.Loading -> CenteredMessage(centeredModifier) { CircularProgressIndicator() }
             LogsUiState.NoLogsDirectory ->
                 CenteredMessage(centeredModifier) { PlaceholderText(stringResource(R.string.logs_error_no_directory)) }
             LogsUiState.NoLogFiles ->
@@ -174,7 +152,9 @@ fun LogsScreen(
                                 .weight(1f)
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .background(Color(0xFF1A1A1A)),
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(12.dp),
                         ) {
                             LazyColumn(state = listState) {
                                 if (state.hasMoreBefore) {
@@ -184,7 +164,7 @@ fun LogsScreen(
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             if (state.loadingOlder) {
-                                                CircularProgressIndicator(color = White, modifier = Modifier.size(16.dp))
+                                                CircularProgressIndicator(modifier = Modifier.size(16.dp))
                                             }
                                         }
                                     }
@@ -192,8 +172,8 @@ fun LogsScreen(
                                 items(state.lines) { line ->
                                     Text(
                                         text = line,
-                                        color = White,
-                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.bodySmall,
                                         fontFamily = FontFamily.Monospace,
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp),
                                     )
@@ -203,15 +183,6 @@ fun LogsScreen(
                     }
                 }
         }
-
-        LegacyPillButton(
-            text = stringResource(R.string.send_log_file),
-            backgroundDrawable = R.drawable.round_back_secondary_100,
-            textColor = Primary,
-            onClick = { sendLogFile(context, content?.file) },
-            enabled = content?.file != null,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
 
         BottomNavBar(
             isHomeScreen = false,
@@ -277,7 +248,7 @@ private fun CenteredMessage(modifier: Modifier = Modifier, content: @Composable 
 
 @Composable
 private fun PlaceholderText(text: String) {
-    Text(text = text, color = White, fontSize = 13.sp)
+    Text(text = text, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
 }
 
 private fun sendLogFile(context: Context, file: File?) {
